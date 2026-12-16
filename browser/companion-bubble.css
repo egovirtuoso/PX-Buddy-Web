@@ -1,0 +1,234 @@
+/* The static Settings sample and the active desktop menu use the same components. */
+.bubble-appearance[data-style] {
+  --bubble-base: 252 251 255;
+  --bubble-ink: #222031;
+  --bubble-muted: #514d62;
+  --bubble-control: rgb(255 255 255 / .72);
+  --bubble-line: rgb(44 37 69 / .24);
+  --bubble-radius: 13px;
+  --bubble-blur: 16px;
+  --bubble-outline: color-mix(in srgb, var(--bubble-accent, #343941) 58%, var(--bubble-line));
+  --bubble-surface: rgb(var(--bubble-base) / var(--bubble-opacity, .92));
+  --bubble-prompt-height: max(44px, calc(var(--bubble-text-size, 11px) * 2.54 + 12px));
+  width: 194px;
+  max-width: 100%;
+  min-height: 0;
+  padding: 12px 9px 9px;
+  border: 1px solid var(--bubble-outline);
+  border-radius: var(--bubble-radius);
+  color: var(--bubble-ink);
+  background: var(--bubble-surface);
+  box-shadow: 0 6px 22px rgb(15 13 23 / .20);
+  backdrop-filter: blur(var(--bubble-blur));
+  font: 400 11px/1.35 "Segoe UI", system-ui, sans-serif;
+}
+
+.bubble-appearance[data-style="mist"] { --bubble-base: 228 242 249; --bubble-blur: 24px; --bubble-radius: 19px; }
+.bubble-appearance[data-style="midnight"] {
+  --bubble-base: 29 26 45;
+  --bubble-ink: #fff7ff;
+  --bubble-muted: #ded3f4;
+  --bubble-control: rgb(255 255 255 / .10);
+  --bubble-line: rgb(255 255 255 / .29);
+}
+.bubble-appearance[data-style="paper"] {
+  --bubble-base: 255 239 207;
+  --bubble-ink: #39281b;
+  --bubble-muted: #6a4c36;
+  --bubble-control: rgb(255 252 239 / .77);
+  --bubble-radius: 5px;
+  --bubble-blur: 0px;
+}
+.bubble-appearance[data-style="pixel"] {
+  --bubble-base: 237 251 225;
+  --bubble-ink: #233920;
+  --bubble-muted: #425a3d;
+  --bubble-radius: 0px;
+  --bubble-blur: 0px;
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--bubble-accent) 62%, transparent);
+}
+
+.bubble-appearance .bubble-kicker {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 70px;
+  color: var(--bubble-muted);
+  font: 650 7px/1.18 Consolas, monospace;
+  letter-spacing: .035em;
+}
+.bubble-appearance .bubble-kicker span {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
+  border-radius: 1px;
+  background: var(--bubble-accent);
+  box-shadow: none;
+}
+.bubble-appearance .bubble-name {
+  display: block;
+  max-width: 100%;
+  margin: 6px 0 0;
+  overflow: hidden;
+  color: var(--bubble-ink);
+  font: 700 13px/1.3 "Segoe UI", system-ui, sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bubble-appearance .bubble-prompt-hint {
+  margin: 2px 0 7px;
+  color: var(--bubble-muted);
+  font: 400 11px/1.25 "Segoe UI", system-ui, sans-serif;
+}
+
+.bubble-appearance :is(.bubble-close, .bubble-open-menu) {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  display: grid;
+  min-height: 21px;
+  place-items: center;
+  padding: 2px 5px;
+  border: 1px solid var(--bubble-line);
+  border-radius: min(var(--bubble-radius), 7px);
+  color: var(--bubble-ink);
+  background: var(--bubble-control);
+  font: 650 8px/1 "Segoe UI", system-ui, sans-serif;
+}
+.bubble-appearance .bubble-close { width: 21px; font-size: 12px; }
+.bubble-appearance .bubble-open-menu { right: 29px; }
+.bubble-appearance button { cursor: pointer; }
+.bubble-appearance .bubble-composer-row {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0,1fr) 26px;
+  gap: 4px;
+  align-items: stretch;
+}
+.bubble-appearance .bubble-composer-actions { display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 2px; }
+.bubble-appearance :is(.bubble-prompt-form textarea, .bubble-prompt-sample) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--bubble-prompt-height);
+  height: var(--bubble-prompt-height);
+  padding: 5px 6px;
+  border: 1px solid var(--bubble-line);
+  border-radius: min(var(--bubble-radius), 7px);
+  color: var(--bubble-ink);
+  background: var(--bubble-control);
+  box-shadow: none;
+  font: 400 var(--bubble-text-size, 11px)/1.27 "Segoe UI", system-ui, sans-serif;
+  resize: none;
+}
+.bubble-appearance .bubble-prompt-form textarea::placeholder {
+  color: var(--bubble-muted);
+  font-size: inherit;
+}
+.bubble-appearance :is(.bubble-attach, .bubble-send) {
+  display: grid;
+  width: 100%;
+  min-height: 0;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--bubble-line);
+  border-radius: min(var(--bubble-radius), 6px);
+  color: var(--bubble-ink);
+  background: var(--bubble-control);
+  box-shadow: none;
+  font: 650 13px/1 "Segoe UI", system-ui, sans-serif;
+}
+.bubble-appearance .bubble-send,
+.bubble-appearance button.bubble-send:hover:not(:disabled) {
+  color: var(--bubble-accent-ink, #fff);
+  background: var(--bubble-accent, #343941);
+}
+.bubble-appearance .bubble-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 4px;
+  margin-top: 7px;
+}
+.bubble-appearance :is(.bubble-action, .pet-action) {
+  display: flex;
+  min-width: 0;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 1px solid var(--bubble-line);
+  border-radius: min(var(--bubble-radius), 6px);
+  color: var(--bubble-ink);
+  background: var(--bubble-control);
+  box-shadow: none;
+  font: 650 8px/1.2 "Segoe UI", system-ui, sans-serif;
+}
+.bubble-appearance .bubble-action span { color: inherit; font: inherit; }
+.bubble-appearance .bubble-action[aria-pressed="true"] { border-color: var(--bubble-accent); }
+.bubble-appearance .bubble-files { color: var(--bubble-muted); }
+.bubble-appearance :is(button:focus-visible, textarea:focus-visible) {
+  outline: 2px solid var(--bubble-accent);
+  outline-offset: 1px;
+}
+.bubble-appearance :is(.bubble-attach:hover, .bubble-open-menu:hover, .bubble-close:hover, .bubble-action:hover, .pet-action:hover) {
+  border-color: var(--bubble-accent);
+  color: var(--bubble-ink);
+  background: var(--bubble-control);
+}
+.bubble-appearance .bubble-tail {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  bottom: -5px;
+  left: calc(50% - 4px);
+  border: 0;
+  border-right: 1px solid var(--bubble-outline);
+  border-bottom: 1px solid var(--bubble-outline);
+  border-radius: 0;
+  background: var(--bubble-surface);
+  box-shadow: none;
+  transform: rotate(45deg);
+}
+
+.bubble-example {
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  gap: 10px;
+  padding: 13px 8px 12px;
+  margin: 0;
+  border: 1px solid var(--retro-border);
+  border-radius: 9px;
+  background:
+    linear-gradient(var(--retro-grid) 1px, transparent 0) 0 0/12px 12px,
+    linear-gradient(90deg,var(--retro-grid) 1px, transparent 0) 0 0/12px 12px,
+    linear-gradient(140deg,var(--theme-scenery-mid,#ac9ed6),var(--theme-base-2,#e9e2f6));
+}
+.bubble-example figcaption {
+  padding: 3px 6px;
+  border-radius: 4px;
+  color: var(--retro-text);
+  background: var(--retro-surface);
+  font: 650 9px/1.2 "Segoe UI", system-ui, sans-serif;
+}
+.bubble-appearance.bubble-static-preview {
+  position: relative;
+  pointer-events: none;
+  user-select: none;
+}
+.bubble-settings-controls label,
+body[data-theme="dark"] .bubble-settings-controls label {
+  color: var(--retro-muted);
+}
+.bubble-settings-controls output,
+body[data-theme="dark"] .bubble-settings-controls output { color: var(--retro-text); }
+.bubble-settings-controls :is(input[type="range"], input[type="color"]) { accent-color: var(--retro-highlight); }
+.bubble-settings-controls input[type="color"] {
+  min-height: 29px;
+  padding: 4px 6px;
+  border-color: var(--retro-border);
+  background: var(--retro-tile);
+}
+@media (min-width: 520px) {
+  .bubble-settings-layout { grid-template-columns: minmax(205px, .9fr) minmax(0, 1fr); align-items: center; }
+}

@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="assets/px-buddy-icon.png" />
+    <title>PX Buddy — Companion Creator</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="creature.css" />
+    <link rel="stylesheet" href="arcade-effects.css" />
+    <link rel="stylesheet" href="arcade-room.css" />
+    <link rel="stylesheet" href="adventure-game.css" />
+    <script src="program-audio.js" defer></script>
+    <script src="offline-storage.js" defer></script>
+    <script src="offline-app.js" defer></script>
+    <script src="arcade-audio.js" defer></script>
+    <script src="arcade-effects.js" defer></script>
+    <script src="buddy-progression.js" defer></script>
+    <script src="adventure-game.js" defer></script>
+    <link rel="stylesheet" href="pixel-workshop.css" />
+    <link rel="stylesheet" href="retro-theme.css" />
+    <link rel="stylesheet" href="companion-bubble.css" />
+    <link rel="stylesheet" href="audio-studio.css" />
+    <link rel="stylesheet" href="image-studio.css" />
+    <script src="retro-theme.js" defer></script>
+    <script src="companion-bubble.js" defer></script>
+    <script src="companion-voice.js" defer></script>
+    <script src="pixel-art.js" defer></script>
+    <script src="node_modules/pdf-lib/dist/pdf-lib.min.js" defer></script>
+    <script src="node_modules/jszip/dist/jszip.min.js" defer></script>
+    <script src="native-tools-extra.js" defer></script>
+    <script src="native-tools-expanded.js" defer></script>
+    <script src="native-tools-more.js" defer></script>
+    <script src="native-tools-media.js" defer></script>
+    <script src="native-tools-workflows.js" defer></script>
+    <script src="native-tools-batch.js" defer></script>
+    <script src="native-tools-accurate.js" defer></script>
+    <script src="native-tools-creator.js" defer></script>
+    <script src="native-tools-studio.js" defer></script>
+    <script src="native-tools-arcade.js" defer></script>
+    <script src="native-tools-creative.js" defer></script>
+    <script src="native-tools-essentials.js" defer></script>
+    <script src="native-tools-everyday.js" defer></script>
+    <script src="audio-studio.js" defer></script>
+    <script src="image-studio-tools.js" defer></script>
+    <script src="image-studio.js" defer></script>
+    <script src="arcade-art.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-frame">
+      <div class="sky-backdrop" aria-hidden="true">
+        <canvas id="skyCanvas" width="128" height="72"></canvas>
+      </div>
+      <header class="topbar">
+        <div class="brand-lockup">
+          <img class="brand-logo" src="assets/px-buddy-icon.png" alt="PX Buddy logo" />
+          <div>
+            <div class="brand-name">PX <span>BUDDY</span></div>
+            <div class="brand-caption">DIGITAL COMPANION STUDIO</div>
+          </div>
+        </div>
+        <div class="companion-size" title="Companion size">
+          <label for="companionSize">Size</label>
+          <output id="companionSizeValue" for="companionSize">100%</output>
+          <input id="companionSize" type="range" min="60" max="160" step="1" value="100" aria-label="Companion size" aria-valuetext="100%" />
+        </div>
+        <div class="program-volume">
+          <label for="programVolume">Volume</label>
+          <output id="programVolumeValue" for="programVolume" aria-hidden="true">100%</output>
+          <input id="programVolume" type="range" min="0" max="150" step="1" value="100" aria-label="Program volume" aria-valuetext="100%" />
+        </div>
+        <button class="refresh-button" id="refreshInterface" type="button" title="Refresh interface and chat suggestions" aria-label="Refresh interface and chat suggestions"><span class="refresh-icon" aria-hidden="true">↻</span></button>
+        <div class="sky-clock" aria-label="Local time and sky conditions">
+          <time id="skyClock">--:--:--</time>
+          <span id="skyPhase">Loading sky</span>
+        </div>
+        <div class="window-actions">
+          <button class="window-action" data-window="hide" aria-label="Minimize main menu" title="Minimize main menu; keep PX Buddy running">−</button>
+          <button class="window-action close-action" data-window="quit" aria-label="Quit PX Buddy" title="Quit PX Buddy">×</button>
+        </div>
+      </header>
+
+      <nav class="view-tabs" aria-label="Main views">
+        <button class="view-tab active" data-view="companionView"><span>✦</span> Chat</button>
+        <button class="view-tab" data-view="toolsView"><span>▦</span> Tools</button>
+        <button class="view-tab" data-view="documentStudioView"><span>✎</span> Studio</button>
+        <button class="view-tab" data-view="studioView"><span>✳</span> Companion Creator</button>
+        <button class="view-tab" data-view="gamesView"><span>▸</span> Games</button>
+        <button class="view-tab" data-view="settingsView"><span>⚙</span> Settings</button>
+      </nav>
+
+      <main>
+        <section class="screen active" id="companionView">
+          <div class="companion-heading retro-heading">
+            <div class="avatar-wrap" id="activeAvatarWrap">
+              <canvas class="companion-creature active-creature" id="activeAvatar" width="32" height="32" aria-hidden="true"></canvas>
+              <span class="online-dot" aria-label="Ready"></span>
+            </div>
+            <div class="companion-title-block">
+              <div class="eyebrow">READY WHEN YOU ARE</div>
+              <h1 id="activeName">PX Buddy</h1>
+              <p id="activeVibe">A cheerful little computer companion</p>
+            </div>
+            <button class="icon-button edit-profile" id="renameCompanion" title="Rename companion" aria-label="Rename companion">Aa</button>
+            <button class="icon-button edit-profile" id="editCompanion" title="Open Companion Creator" aria-label="Open Companion Creator">✎</button>
+          </div>
+
+          <div class="chat-card">
+            <div class="chat-card-head">
+              <div class="live-indicator"><span></span> COMPANION CHAT</div>
+              <button class="text-button" id="clearChat">Clear chat</button>
+            </div>
+            <div class="messages" id="messages" aria-live="polite">
+              <article class="message assistant-message">
+                <canvas class="message-avatar" width="32" height="32" aria-hidden="true"></canvas>
+                <div class="message-body">
+                  <div class="message-name">PX Buddy <span>just now</span></div>
+                  <p>Hi! I’m here. Ask me to work with text, data, images, PDFs, ZIP files, and more using tools built into PX Buddy.</p>
+                </div>
+              </article>
+            </div>
+
+            <div class="chat-suggestions" id="chatSuggestions" role="group" aria-label="Suggested requests" hidden></div>
+            <div class="attachment-list" id="attachmentList" hidden></div>
+            <form class="composer" id="chatForm">
+              <input id="fileInput" type="file" multiple accept="*/*" hidden />
+              <button class="attach-button" type="button" id="attachButton" title="Attach files" aria-label="Attach files">＋</button>
+              <textarea id="chatInput" rows="1" placeholder="Ask PX Buddy to do something…" aria-label="Message"></textarea>
+              <button class="send-button" type="submit" aria-label="Send message">↑</button>
+            </form>
+            <div class="composer-note">Drop a supported file here · processing stays on this device</div>
+          </div>
+
+          <div class="tool-section chat-tools">
+            <div class="chat-tools-heading"><h2>Tool categories <span id="chatToolCount"></span></h2><button class="native-tools-launch" id="openToolLibrary" type="button">Tool library ↗</button></div>
+            <div class="tool-category-tiles chat-tool-categories" id="chatToolCategories" role="group" aria-label="Tool categories"></div>
+          </div>
+        </section>
+
+        <section class="screen native-tools-screen" id="toolsView" hidden>
+          <div class="studio-intro retro-heading">
+            <div class="eyebrow">BUILT INTO PX BUDDY · RUNS LOCALLY</div>
+            <h1>Tool Library</h1>
+            <p>Search the tools installed in PX Buddy. Tool actions run in this app on your device.</p>
+          </div>
+          <div class="native-tools-toolbar">
+            <label class="native-tool-search-label" for="toolSearch">SEARCH TOOLS</label>
+            <input id="toolSearch" type="search" placeholder="Try JSON, image, text, PDF, ZIP…" autocomplete="off" />
+            <div class="tool-category-tiles" id="toolCategoryTiles" role="group" aria-label="Choose a tool category"></div>
+          </div>
+          <div class="native-tools-layout" id="nativeToolsLayout">
+            <div class="native-tool-browser">
+              <div class="tool-browser-heading"><button class="mini-tool-button tool-category-back" id="toolCategoryBack" type="button" hidden>← Categories</button><h2 class="native-tool-list-heading" id="toolLibraryHeading">Choose a category</h2></div>
+              <div class="native-tool-list" id="toolLibraryList" aria-label="PX Buddy tools"></div>
+            </div>
+            <section class="native-tool-runner" aria-label="Run selected tool">
+              <div class="eyebrow" id="toolRunnerCategory">SELECT A TOOL</div>
+              <h2 id="toolRunnerTitle">Ready when you are</h2>
+              <p id="toolRunnerDescription">Choose a tool from the library to see its input and run it here.</p>
+              <label class="native-tool-input-label" for="toolRunnerInput">INPUT</label>
+              <textarea id="toolRunnerInput" rows="7" placeholder="Paste text or data here…"></textarea>
+              <div class="native-tool-run-actions"><button id="toolAttachFiles" class="mini-tool-button" type="button">＋ Attach local files</button><button id="runNativeTool" class="primary-button" type="button" disabled>Run tool</button></div>
+              <div class="native-tool-attachments" id="toolAttachmentList" hidden></div>
+              <div class="native-tool-result" id="toolRunnerResult" role="status" aria-live="polite" hidden></div>
+            </section>
+          </div>
+          <p class="native-tools-note" id="nativeToolsNote">Loading the local tool catalog…</p>
+        </section>
+
+        <section class="screen document-studio-screen" id="documentStudioView" hidden>
+          <div class="document-studio-heading retro-heading">
+            <div><div class="eyebrow">PX BUDDY · LOCAL WORKSPACE</div><h1>Studio</h1><p>Create images, documents, and audio with PX Buddy tools.</p></div>
+            <span class="studio-local-indicator"><i></i> Runs on this device</span>
+          </div>
+
+          <div class="studio-mode-tiles" role="tablist" aria-label="Choose a Studio workspace">
+            <button class="studio-mode-tile" type="button" role="tab" data-studio-mode="image" aria-selected="false"><span>▧</span><strong>Image</strong><small>Canvas, dimensions, and format</small></button>
+            <button class="studio-mode-tile selected" type="button" role="tab" data-studio-mode="document" aria-selected="true"><span>▤</span><strong>Document</strong><small>Write and format text</small></button>
+            <button class="studio-mode-tile" type="button" role="tab" data-studio-mode="pdf" aria-selected="false"><span>PDF</span><strong>PDF</strong><small>Page setup and export</small></button>
+            <button class="studio-mode-tile" id="studioAudioTab" type="button" role="tab" data-studio-mode="audio" aria-controls="studioAudioMode" aria-selected="false"><span aria-hidden="true">♫</span><strong>Audio</strong><small>Record, edit, and mix</small></button>
+          </div>
+
+          <section class="studio-mode-panel image-studio" id="studioImageMode" role="tabpanel" data-surface="studio" hidden>
+            <header class="image-studio-header">
+              <h2>Image Studio</h2>
+              <div class="image-project-controls">
+                <label>Project name<input id="imageProjectName" type="text" maxlength="80" value="Untitled image"></label>
+                <button class="studio-action-button" id="imageNewProject" type="button">New</button>
+                <button class="studio-action-button" id="imageOpenProject" type="button">Open project</button>
+                <input id="imageProjectFile" type="file" accept=".pximage" hidden>
+                <button class="studio-action-button" id="imageSaveProject" type="button">Save project</button>
+                <button class="studio-action-button" id="imageFocus" type="button" aria-pressed="false">⛶ Focus canvas</button>
+              </div>
+            </header>
+            <div class="image-workbench">
+              <div class="image-work-area">
+                <div class="image-tool-strip" role="group" aria-label="Drawing tools">
+                  <button class="studio-action-button" data-image-tool="move" type="button" aria-pressed="false" title="Move selection or layer (V)">✥ Move</button>
+                  <button class="studio-action-button" data-image-tool="select" type="button" aria-pressed="false" title="Select pixels (M)">▧ Select</button>
+                  <button class="studio-action-button" data-image-tool="brush" type="button" aria-pressed="true" title="Brush (B)">✎ Brush</button>
+                  <button class="studio-action-button" data-image-tool="eraser" type="button" aria-pressed="false" title="Eraser (E)">▱ Eraser</button>
+                  <button class="studio-action-button" data-image-tool="fill" type="button" aria-pressed="false" title="Bucket fill (F)">▰ Fill</button>
+                  <button class="studio-action-button" data-image-tool="gradient" type="button" aria-pressed="false" title="Gradient (G)">◩ Gradient</button>
+                  <button class="studio-action-button" data-image-tool="shape" type="button" aria-pressed="false" title="Shape (U)">◇ Shape</button>
+                  <button class="studio-action-button" data-image-tool="text" type="button" aria-pressed="false" title="Text (T)">T Text</button>
+                  <button class="studio-action-button" data-image-tool="pick" type="button" aria-pressed="false" title="Eyedropper (I)">◉ Pick</button>
+                  <button class="studio-action-button" data-image-tool="hand" type="button" aria-pressed="false" title="Pan the canvas (H)">↔ Hand</button>
+                </div>
+                <div class="image-tool-options">
+                  <div class="image-color-controls">
+                    <label>Ink <input id="imageForeground" type="color" value="#283039"></label>
+                    <label>Second <input id="imageSecondary" type="color" value="#e6a880"></label>
+                    <button class="studio-action-button" id="imageSwapColors" type="button" title="Swap ink and second colors (X)">⇄ Swap</button>
+                    <button class="studio-action-button" id="imageSaveColor" type="button">＋ Swatch</button>
+                    <div class="image-swatches" id="imageSwatches" role="group" aria-label="Saved color swatches"></div>
+                  </div>
+                  <div class="image-tool-row" data-image-options="brush eraser shape">
+                    <label>Size <input id="imageBrushSize" type="range" min="1" max="160" value="8"><output id="imageBrushSizeValue">8 px</output></label>
+                    <label>Opacity <input id="imageBrushOpacity" type="range" min="5" max="100" value="100"><output id="imageBrushOpacityValue">100%</output></label>
+                  </div>
+                  <div class="image-tool-row" data-image-options="brush">
+                    <label>Brush <select id="imageBrushType"><option value="ink">Ink pen</option><option value="pencil">Graphite pencil</option><option value="marker">Marker</option><option value="pixel">Pixel brush</option><option value="airbrush">Soft airbrush</option><option value="chalk">Chalk</option><option value="spray">Spray</option><option value="stamp" id="imageStampOption" disabled>Custom tip</option></select></label>
+                    <label>Smoothing <input id="imageSmoothing" type="range" min="0" max="90" value="0"></label>
+                    <button class="studio-action-button" id="imageBrushImport" type="button">Import PNG tip</button>
+                    <input id="imageBrushFile" type="file" accept="image/png,.png" hidden>
+                  </div>
+                  <div class="image-tool-row" data-image-options="fill" hidden><label>Color tolerance <input id="imageFillTolerance" type="range" min="0" max="80" value="18"><output id="imageFillToleranceValue">18%</output></label></div>
+                  <div class="image-tool-row" data-image-options="gradient" hidden><label>Gradient <select id="imageGradient"><option value="linear">Linear</option><option value="radial">Radial</option></select></label></div>
+                  <div class="image-tool-row" data-image-options="shape" hidden><label>Shape <select id="imageShape"><option value="rectangle">Rectangle</option><option value="ellipse">Ellipse</option><option value="line">Line</option><option value="arrow">Arrow</option></select></label><label><input id="imageFilled" type="checkbox"> Filled</label></div>
+                  <div class="image-tool-row" data-image-options="select" hidden><label>Selection <select id="imageSelectionMode"><option value="rectangle">Rectangle</option><option value="ellipse">Ellipse</option><option value="lasso">Freehand lasso</option></select></label><button class="studio-action-button" id="imageSelectAll" type="button">Select all</button><button class="studio-action-button" id="imageDeselect" type="button">Deselect</button></div>
+                  <div class="image-tool-row" data-image-options="text" hidden>
+                    <label>Text <textarea id="imageText" rows="2" maxlength="500" placeholder="Type here, then place on canvas"></textarea></label>
+                    <label>Font <select id="imageFont"><option>Arial</option><option>Georgia</option><option>Consolas</option><option>Impact</option><option>Verdana</option><option value="PX Display">PX Display</option></select></label>
+                    <label>Size <input id="imageTextSize" type="number" min="8" max="240" value="32"></label>
+                    <label>Align <select id="imageTextAlign"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
+                  </div>
+                </div>
+                <div class="image-viewport" id="imageViewport" aria-label="Drawing area">
+                  <div class="image-viewport-transform" id="imageViewportTransform">
+                    <div class="image-paper" id="imagePaper">
+                      <canvas id="studioImageCanvas" width="640" height="480" aria-label="Artwork preview"></canvas>
+                      <canvas class="image-overlay" id="imageOverlay" width="640" height="480" tabindex="0" aria-label="Drawing canvas"></canvas>
+                    </div>
+                  </div>
+                </div>
+                <div class="image-camera-controls" role="group" aria-label="Canvas view">
+                  <label>Zoom <input id="imageZoom" type="range" min="25" max="350" value="100"><output id="imageZoomValue">100%</output></label>
+                  <label>Angle <input id="imageViewAngle" type="number" min="-180" max="180" value="0"></label>
+                  <button class="studio-action-button" id="imageCenterView" type="button">Center</button>
+                  <button class="studio-action-button" id="imageUndo" type="button" title="Undo (Ctrl+Z)">↶ Undo</button>
+                  <button class="studio-action-button" id="imageRedo" type="button" title="Redo (Ctrl+Shift+Z)">↷ Redo</button>
+                </div>
+              </div>
+              <aside class="image-inspector" aria-label="Layers and properties">
+                <section class="image-layers-panel" aria-labelledby="imageLayerTitle">
+                  <header class="image-layer-heading"><h3 id="imageLayerTitle">Layers</h3><div class="image-layer-actions">
+                    <button class="studio-action-button" id="imageAddLayer" type="button">＋ Layer</button>
+                    <button class="studio-action-button" id="imageImportLayer" type="button">↥ Import</button>
+                    <input id="imageLayerFiles" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif" multiple hidden>
+                  </div></header>
+                  <div class="image-layer-list" id="imageLayerList" aria-label="Layer stack"></div>
+                  <div class="image-layer-options">
+                    <label>Name <input id="imageLayerName" type="text" maxlength="48"></label>
+                    <div class="image-field-grid">
+                      <label>Blend <select id="imageLayerBlend"><option value="source-over">Normal</option><option value="multiply">Multiply</option><option value="screen">Screen</option><option value="overlay">Overlay</option><option value="darken">Darken</option><option value="lighten">Lighten</option><option value="color-dodge">Color dodge</option><option value="color-burn">Color burn</option><option value="difference">Difference</option><option value="exclusion">Exclusion</option></select></label>
+                      <label>Opacity <input id="imageLayerOpacity" type="range" min="0" max="100" value="100"><output id="imageLayerOpacityValue">100%</output></label>
+                    </div>
+                    <div class="image-layer-actions">
+                      <button class="studio-action-button" id="imageLayerUp" type="button" title="Move layer up">↑</button>
+                      <button class="studio-action-button" id="imageLayerDown" type="button" title="Move layer down">↓</button>
+                      <button class="studio-action-button" id="imageDuplicateLayer" type="button">Duplicate</button>
+                      <button class="studio-action-button" id="imageCopyLayer" type="button" title="Copy selection or active layer">Copy</button>
+                      <button class="studio-action-button" id="imagePasteLayer" type="button">Paste</button>
+                      <button class="studio-action-button" id="imageClearLayer" type="button">Clear</button>
+                      <button class="studio-action-button" id="imageDeleteLayer" type="button">Delete</button>
+                    </div>
+                  </div>
+                </section>
+                <details class="image-options-panel" open>
+                  <summary>Canvas &amp; paper</summary>
+                  <div class="image-field-grid">
+                    <label>Width <input id="imageCanvasWidth" type="number" min="16" max="4096" value="640"></label>
+                    <label>Height <input id="imageCanvasHeight" type="number" min="16" max="4096" value="480"></label>
+                    <label><input id="imageScaleArtwork" type="checkbox"> Scale layers</label>
+                    <button class="studio-action-button" id="imageResizeCanvas" type="button">Resize</button>
+                    <label>Paper <select id="imagePaperMode"><option value="white">White</option><option value="black">Black</option><option value="color">Custom color</option><option value="lined">Notebook lines</option><option value="graph">Graph paper</option><option value="dotted">Dot grid</option><option value="transparent">Transparent</option></select></label>
+                    <label>Paper color <input id="imagePaperColor" type="color" value="#f5eddc"></label>
+                    <label>Backdrop <select id="imageBackdrop"><option value="studio">Studio gray</option><option value="composition">Dark composition</option><option value="composition-light">Light composition</option><option value="light">Light desk</option><option value="grid">Dark grid</option></select></label>
+                    <label>Grid spacing <select id="imageGridSize"><option>8</option><option>16</option><option selected>24</option><option>32</option><option>48</option><option>64</option></select></label>
+                    <label><input id="imageGrid" type="checkbox"> Show grid</label>
+                    <label><input id="imageSnap" type="checkbox"> Snap to grid</label>
+                  </div>
+                </details>
+                <details class="image-options-panel">
+                  <summary>Layer transforms &amp; effects</summary>
+                  <div class="image-layer-actions" aria-label="Layer transforms">
+                    <button class="studio-action-button" data-image-transform="left" type="button">↶ 90°</button>
+                    <button class="studio-action-button" data-image-transform="right" type="button">↷ 90°</button>
+                    <button class="studio-action-button" data-image-transform="flip-x" type="button">↔ Flip</button>
+                    <button class="studio-action-button" data-image-transform="flip-y" type="button">↕ Flip</button>
+                    <button class="studio-action-button" data-image-transform="center" type="button">Center layer</button>
+                  </div>
+                  <div class="image-field-grid">
+                    <label>Effect <select id="imageEffect"><option value="blur">Blur</option><option value="grayscale">Grayscale</option><option value="invert">Invert</option><option value="sepia">Sepia</option><option value="brightness">Brightness</option><option value="contrast">Contrast</option><option value="saturate">Saturation</option><option value="hue-rotate">Hue shift</option><option value="pixelate">Pixelate</option><option value="posterize">Posterize</option><option value="threshold">Threshold</option></select></label>
+                    <label>Amount <input id="imageEffectAmount" type="range" min="0" max="100" value="50"></label>
+                    <button class="studio-action-button" id="imageApplyEffect" type="button">Apply to layer</button>
+                  </div>
+                </details>
+              </aside>
+            </div>
+            <footer class="image-studio-footer">
+              <p class="image-studio-status" id="imageStatus" role="status">640 × 480 px · 1 layer</p>
+              <div class="image-project-controls">
+                <label>Format <select id="imageExportFormat"><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option></select></label>
+                <label><input id="imageExportPaper" type="checkbox" checked> Include paper</label>
+                <button class="studio-action-button studio-export-button" id="imageExport" type="button">Export image</button>
+              </div>
+            </footer>
+          </section>
+
+          <section class="studio-mode-panel studio-pdf-mode" id="studioPdfMode" role="tabpanel" hidden>
+            <div class="studio-image-title"><div class="eyebrow">PAGE LAYOUT · PDF WORKSPACE</div><h2>PDF Studio</h2><p>Export the current document with a page size and orientation you choose.</p></div>
+            <div class="studio-pdf-settings">
+              <label>PAGE SIZE<select id="studioPdfPageSize"><option value="letter">Letter · 8.5 × 11 in</option><option value="a4">A4 · 210 × 297 mm</option><option value="a5">A5 · 148 × 210 mm</option></select></label>
+              <label>ORIENTATION<select id="studioPdfOrientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
+              <label>MARGINS<select id="studioPdfMargins"><option value="normal">Standard</option><option value="narrow">Narrow</option><option value="wide">Wide</option></select></label>
+              <button class="studio-action-button" id="studioPdfEditDocument" type="button">Edit document</button>
+              <button class="studio-action-button studio-export-button" id="studioPdfExport" type="button">Export PDF</button>
+            </div>
+            <div class="studio-pdf-preview-wrap"><article class="studio-pdf-preview"><small>PDF PAGE PREVIEW</small><h3 id="studioPdfPreviewTitle">Untitled document</h3><div id="studioPdfPreviewText">Your document text will appear here.</div></article></div>
+          </section>
+
+          <section class="studio-mode-panel audio-studio" id="studioAudioMode" role="tabpanel" aria-labelledby="studioAudioTab" hidden>
+            <header class="audio-studio-header">
+              <div><h2>Audio Studio</h2><p>Arrange, edit, and mix local audio tracks.</p></div>
+              <label class="audio-project-name">Project name<input id="audioProjectName" type="text" maxlength="80" value="Untitled audio" /></label>
+            </header>
+            <div class="audio-studio-toolbar" role="group" aria-label="Audio files">
+              <button class="studio-action-button" id="audioImport" type="button">＋ Import audio</button>
+              <input id="audioImportFiles" type="file" accept="audio/*,video/webm,.wav,.mp3,.m4a,.aac,.ogg,.opus,.flac,.aif,.aiff,.webm" multiple hidden />
+              <button class="studio-action-button audio-record" id="audioRecord" type="button" aria-pressed="false"><span aria-hidden="true"></span> Record mic</button>
+              <button class="studio-action-button" id="audioOpenProject" type="button">Open project</button>
+              <input id="audioProjectFile" type="file" accept=".pxaudio" hidden />
+              <button class="studio-action-button" id="audioSaveProject" type="button" disabled>Save project</button>
+            </div>
+            <div class="audio-transport">
+              <div class="audio-transport-buttons" role="group" aria-label="Playback controls">
+                <button class="studio-action-button audio-play" id="audioPlay" type="button" disabled>▶ Play</button>
+                <button class="studio-action-button" id="audioStop" type="button" title="Stop and return to the start" disabled>■ Stop</button>
+                <button class="studio-action-button" id="audioLoop" type="button" aria-pressed="false" title="Repeat the selected range or the full mix" disabled>↻ Loop</button>
+              </div>
+              <div class="audio-transport-time">
+                <label class="sr-only" for="audioSeek">Playback position</label>
+                <input id="audioSeek" type="range" min="0" max="1" step="0.01" value="0" disabled />
+                <output id="audioTime" for="audioSeek">00:00.00 / 00:00.00</output>
+              </div>
+            </div>
+            <div class="audio-edit-toolbar" role="group" aria-label="Edit tools">
+              <button class="studio-action-button" id="audioUndo" type="button" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+              <button class="studio-action-button" id="audioRedo" type="button" title="Redo (Ctrl+Shift+Z)" disabled>↷ Redo</button>
+              <button class="studio-action-button" id="audioSelectTool" type="button" aria-pressed="true">Select</button>
+              <button class="studio-action-button" id="audioMoveTool" type="button" aria-pressed="false">Move clips</button>
+              <label class="audio-zoom-label">Zoom<select id="audioZoom"><option value="fit">Fit</option><option value="25">25 px/s</option><option value="60">60 px/s</option><option value="120">120 px/s</option><option value="260">260 px/s</option></select></label>
+            </div>
+            <div class="audio-timeline" id="audioTimeline" aria-label="Audio track timeline" role="region" tabindex="0">
+              <div class="audio-timeline-grid" id="audioTimelineGrid"></div>
+              <div class="audio-empty" id="audioEmpty"><strong>Drop audio here</strong><p>Import several clips to mix them on separate tracks, or start with a microphone recording.</p></div>
+            </div>
+            <section class="audio-clip-editor" aria-label="Selected clip settings">
+              <div class="audio-clip-fields">
+                <label>Clip start (s)<input id="audioClipStart" type="number" min="0" max="1200" step=".001" disabled /></label>
+                <label>Range start (s)<input id="audioRangeStart" type="number" min="0" max="1200" step=".001" disabled /></label>
+                <label>Range end (s)<input id="audioRangeEnd" type="number" min="0" max="1200" step=".001" disabled /></label>
+              </div>
+              <div class="audio-clip-actions" role="group" aria-label="Clip edits">
+                <button class="studio-action-button" id="audioSplit" type="button" disabled>Split at cursor</button>
+                <button class="studio-action-button" id="audioTrim" type="button" disabled>Keep range</button>
+                <button class="studio-action-button" id="audioDelete" type="button" disabled>Delete clip</button>
+              </div>
+              <div class="audio-fade-row" role="group" aria-label="Clip fades">
+                <label>Fade (s)<input id="audioFadeSeconds" type="number" min=".01" max="120" step=".01" value="0.5" /></label>
+                <button class="studio-action-button" id="audioFadeIn" type="button" disabled>Fade in</button>
+                <button class="studio-action-button" id="audioFadeOut" type="button" disabled>Fade out</button>
+                <button class="studio-action-button" id="audioClearFades" type="button" disabled>Clear fades</button>
+              </div>
+            </section>
+            <footer class="audio-export-row">
+              <p id="audioStatus" role="status" aria-live="polite">Import audio to begin. Save a project to reopen it later.</p>
+              <button class="studio-action-button studio-export-button" id="audioExport" type="button" disabled>Mix down to WAV</button>
+            </footer>
+          </section>
+
+          <section class="studio-mode-panel" id="studioDocumentMode" role="tabpanel" aria-label="Document studio workspace">
+          <section class="document-workspace" aria-label="Document studio workspace">
+            <div class="studio-document-topline">
+              <div class="studio-document-picker-wrap"><label for="studioDocumentPicker">OPEN DOCUMENT</label><select id="studioDocumentPicker" aria-label="Choose a saved Studio document"></select></div>
+              <div class="studio-document-actions">
+                <button class="studio-action-button" id="studioNewDocument" type="button" title="Start a new document">＋ New</button>
+                <button class="studio-action-button" id="studioOpenDocument" type="button" title="Open a local text, Markdown, HTML, or DOCX document">↥ Open</button>
+                <input id="studioOpenInput" type="file" accept=".txt,.md,.markdown,.html,.htm,.csv,.json,.xml,.yaml,.yml,.log,.docx,text/plain,text/markdown,text/html,text/csv,application/json,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+                <button class="studio-action-button" id="studioSaveDocument" type="button">Save</button>
+                <select id="studioExportFormat" aria-label="Export format"><option value="txt">TXT</option><option value="md">Markdown</option><option value="html">HTML</option><option value="pdf">PDF</option><option value="docx">DOCX</option></select>
+                <button class="studio-action-button studio-export-button" id="studioExportDocument" type="button">Export</button>
+              </div>
+            </div>
+
+            <div class="studio-title-row"><input id="studioDocumentTitle" type="text" maxlength="100" value="Untitled document" aria-label="Document title" placeholder="Document title"><span id="studioDocumentStatus" aria-live="polite">Ready</span></div>
+
+            <div class="studio-format-toolbar" role="toolbar" aria-label="Document formatting">
+              <button type="button" data-studio-command="bold" title="Bold (Ctrl+B)" aria-label="Bold"><strong>B</strong></button>
+              <button type="button" data-studio-command="italic" title="Italic (Ctrl+I)" aria-label="Italic"><em>I</em></button>
+              <button type="button" data-studio-command="underline" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button>
+              <span></span>
+              <button type="button" data-studio-block="h1" title="Large heading">H1</button>
+              <button type="button" data-studio-block="h2" title="Section heading">H2</button>
+              <button type="button" data-studio-block="p" title="Body text">¶</button>
+              <span></span>
+              <button type="button" data-studio-command="insertUnorderedList" title="Bulleted list" aria-label="Bulleted list">☷</button>
+              <button type="button" data-studio-command="insertOrderedList" title="Numbered list" aria-label="Numbered list">≡</button>
+              <button type="button" data-studio-command="formatBlock" data-studio-value="blockquote" title="Quote block" aria-label="Quote block">❝</button>
+              <span></span>
+              <button type="button" data-studio-command="undo" title="Undo">↶</button>
+              <button type="button" data-studio-command="redo" title="Redo">↷</button>
+            </div>
+
+            <div class="studio-paper-scroll">
+              <article class="studio-paper">
+                <div class="studio-paper-caption"><span>DOCUMENT</span><span id="studioPageCount">PAGE 1</span></div>
+                <div class="studio-document-editor" id="studioDocumentEditor" contenteditable="true" role="textbox" aria-label="Document editor" aria-multiline="true" spellcheck="true"><p><br></p></div>
+              </article>
+            </div>
+            <div class="studio-document-footer"><span id="studioWordCount">0 words</span><span id="studioCharCount">0 characters</span><span>Local draft</span></div>
+          </section>
+          </section>
+
+          <details class="studio-tool-drawer" id="studioToolDrawer">
+            <summary><span class="studio-drawer-icon">▦</span><span>Use PX Buddy tools</span><small id="studioToolCount">Loading tools…</small><span class="studio-drawer-chevron">⌄</span></summary>
+            <div class="studio-tool-workspace">
+              <div class="studio-tool-picker-row">
+                <label class="sr-only" for="studioToolSearch">Search local tools</label><input id="studioToolSearch" type="search" placeholder="Search all PX Buddy tools…" autocomplete="off">
+                <label class="sr-only" for="studioToolCategory">Tool category</label><select id="studioToolCategory" aria-label="Filter tools by category"><option value="">All categories</option></select>
+              </div>
+              <select id="studioToolPicker" size="5" aria-label="Choose a local PX Buddy tool"></select>
+              <p class="studio-tool-description" id="studioToolDescription">Choose any tool from PX Buddy’s local tool library.</p>
+              <label for="studioToolInput" class="studio-tool-input-label">TOOL INPUT</label>
+              <textarea id="studioToolInput" rows="3" placeholder="Use your document text, or enter custom input…"></textarea>
+              <div class="studio-tool-action-row">
+                <button type="button" class="studio-action-button" id="studioUseDocumentText">↧ Use document text</button>
+                <button type="button" class="studio-action-button" id="studioAttachToolFiles">＋ Attach files</button>
+                <input id="studioToolFiles" type="file" multiple hidden>
+                <button type="button" class="primary-button studio-run-tool" id="studioRunTool">Run tool</button>
+              </div>
+              <div class="studio-tool-file-list" id="studioToolFileList" hidden></div>
+              <div class="studio-tool-result" id="studioToolResult" role="status" aria-live="polite" hidden></div>
+            </div>
+          </details>
+
+          <details class="studio-recent-drawer">
+            <summary><span class="studio-drawer-icon">◷</span><span>Recent documents</span><small id="studioRecentCount">0 saved</small><span class="studio-drawer-chevron">⌄</span></summary>
+            <div class="studio-recent-list" id="studioRecentDocuments"></div>
+          </details>
+          <p class="studio-privacy-note">Documents, imports, and tool processing stay on this device. Export TXT, Markdown, HTML, PDF, or DOCX.</p>
+        </section>
+
+        <section class="screen games-screen" id="gamesView" hidden>
+          <div id="gameBrowse">
+            <div class="studio-intro game-library-intro retro-heading">
+              <h1>Games</h1>
+              <p>Choose a game to play with your companions.</p>
+            </div>
+            <div class="game-library" aria-label="Game library">
+              <button type="button" class="game-library-card" data-game-select="sprint"><canvas class="game-preview-canvas" data-game-preview="sprint" width="360" height="540" aria-hidden="true"></canvas><span class="game-cover-copy"><strong>Sidekick Sprint</strong><small>Jump over blocks and chase your best score.</small></span></button>
+              <button type="button" class="game-library-card" data-game-select="battler"><canvas class="game-preview-canvas" data-game-preview="battler" width="360" height="540" aria-hidden="true"></canvas><span class="game-cover-copy"><strong>Buddy Battler!</strong><small>Play the Monster Ladder or watch your companions duel.</small></span></button>
+              <button type="button" class="game-library-card" data-game-select="dungeon"><canvas class="game-preview-canvas" data-game-preview="dungeon" width="360" height="540" aria-hidden="true"></canvas><span class="game-cover-copy"><strong>Dungeon Crawler</strong><small>Explore new rooms, battle monsters, and recruit a party.</small></span></button>
+              <button type="button" class="game-library-card" data-game-select="pairs"><canvas class="game-preview-canvas" data-game-preview="pairs" width="360" height="540" aria-hidden="true"></canvas><span class="game-cover-copy"><strong>Buddy Maze</strong><small>Collect pellets while three pixel chasers patrol.</small></span></button>
+              <button type="button" class="game-library-card" data-game-select="catch"><canvas class="game-preview-canvas" data-game-preview="catch" width="360" height="540" aria-hidden="true"></canvas><span class="game-cover-copy"><strong>Sky Flap</strong><small>Flap through gaps between the towers.</small></span></button>
+            </div>
+          </div>
+          <section class="arcade-details" id="gameDetails" aria-labelledby="gameDetailsName" hidden>
+            <button type="button" class="mini-tool-button arcade-back" id="gameDetailsBack">← Game library</button>
+            <article class="arcade-title-card">
+              <canvas id="gameDetailsArt" width="360" height="540" aria-hidden="true"></canvas>
+              <div><h1 id="gameDetailsName"></h1><p id="gameDetailsDescription"></p><button class="primary-button" id="launchArcadeGame" type="button">▶ Play Game</button></div>
+            </article>
+          </section>
+          <section class="arcade-play" id="gamePlay" aria-labelledby="arcadePlayingTitle" hidden>
+            <header class="arcade-play-header">
+              <button type="button" class="mini-tool-button arcade-back" id="leaveArcadeGame" title="Return to the game library (Esc)">← Library</button>
+              <h1 id="arcadePlayingTitle"></h1>
+              <div class="arcade-audio-buttons" role="group" aria-label="Game audio">
+                <div class="arcade-audio-channel">
+                  <button type="button" class="mini-tool-button" id="arcadeMusicToggle" aria-label="Mute music" aria-pressed="false"><span aria-hidden="true">♫</span> Music</button>
+                  <div class="arcade-volume">
+                    <input id="arcadeMusicVolume" type="range" min="0" max="100" value="80" aria-label="Music volume" aria-valuetext="80%">
+                    <output id="arcadeMusicVolumeValue" for="arcadeMusicVolume" aria-hidden="true">80%</output>
+                  </div>
+                </div>
+                <div class="arcade-audio-channel">
+                  <button type="button" class="mini-tool-button" id="arcadeSfxToggle" aria-label="Mute sound effects" aria-pressed="false"><span aria-hidden="true">◖</span> SFX</button>
+                  <div class="arcade-volume">
+                    <input id="arcadeSfxVolume" type="range" min="0" max="100" value="100" aria-label="Sound effects volume" aria-valuetext="100%">
+                    <output id="arcadeSfxVolumeValue" for="arcadeSfxVolume" aria-hidden="true">100%</output>
+                  </div>
+                </div>
+              </div>
+            </header>
+            <div id="arcadeGameBody" class="arcade-game-body" tabindex="-1">
+          <section class="game-panel" data-game-panel="sprint" hidden>
+            <article class="game-card">
+              <div class="game-card-heading"><div><span class="game-kicker">PX BUDDY ARCADE · 01</span><h2>Sidekick Sprint</h2><p>Jump over the incoming blocks and see how far you can go.</p></div><div class="game-scoreboard"><span>SCORE <strong id="gameScore">0</strong></span><span>BEST <strong id="gameBest">0</strong></span></div></div>
+              <div class="game-stage"><canvas id="gameCanvas" width="480" height="720" aria-label="Sidekick Sprint game area"></canvas><div class="game-overlay" id="gameOverlay"><strong id="gameOverlayTitle">Ready?</strong><span id="gameOverlayMessage">Press Space or tap Jump to start.</span></div></div>
+              <div class="game-controls"><span>SPACE / ↑ / W to jump · Tap the game to jump</span><button class="primary-button" id="gameJump" type="button">Start running</button><button class="mini-tool-button" id="gameRestart" type="button">Restart</button></div>
+            </article>
+          </section>
+          <section class="game-panel" data-game-panel="battler" hidden>
+            <div class="arcade-battle-mode" role="group" aria-label="Buddy Battler mode">
+              <button type="button" class="mini-tool-button" data-battle-mode="manual" aria-pressed="true">Monster Ladder</button>
+              <button type="button" class="mini-tool-button" data-battle-mode="auto" aria-pressed="false">Companion Duels</button>
+            </div>
+            <div id="manualBattleMount"></div>
+            <article class="game-card battle-card" id="autonomousBattlePanel" hidden>
+              <div class="game-card-heading"><div><span class="game-kicker">PX BUDDY ARENA · 02</span><h2>Buddy Battler!</h2><p>Set up two buddies, pick their element and attack theme, then watch the AI duel.</p></div><span class="battle-round" id="battleRound">READY</span></div>
+              <div class="battle-setup">
+                <label>PLAYER COMPANION<select id="battlePlayer"></select></label>
+                <label>PLAYER ELEMENT<select id="battlePlayerType"></select></label>
+                <label>PLAYER ATTACK THEME<input id="battlePlayerAttack" type="text" maxlength="32" placeholder="e.g. Bones"></label>
+                <label>RIVAL COMPANION<select id="battleOpponent"></select></label>
+                <label>RIVAL ELEMENT<select id="battleOpponentType"></select></label>
+                <label>RIVAL ATTACK THEME<input id="battleOpponentAttack" type="text" maxlength="32" placeholder="e.g. Moonlight"></label>
+                <button class="primary-button" id="battleStart" type="button">Start autonomous battle</button>
+                <button class="mini-tool-button" id="battleTournament" type="button">Run tournament</button>
+              </div>
+              <div class="battle-arena">
+                <canvas class="duel-backdrop" id="duelBackdrop" width="480" height="720" aria-hidden="true"></canvas>
+                <div class="battle-fighter">
+                  <div class="duel-fighter-readout">
+                    <strong id="battlePlayerName">Buddy</strong>
+                    <div class="duel-fighter-badges"><span class="duel-level" id="battlePlayerLevel">Lv. 1</span><span class="battle-element-badge" id="battlePlayerElement">Choose type</span></div>
+                    <span class="battle-meter-label" id="battlePlayerHealthLabel">HEALTH</span><div class="battle-health"><i id="battlePlayerHealth"></i></div>
+                    <span class="battle-meter-label">ENERGY</span><div class="battle-energy"><i id="battlePlayerEnergy"></i></div>
+                    <small id="battlePlayerMove">Waiting for battle</small>
+                    <div class="duel-progression"><progress id="battlePlayerXp" value="0" max="80" aria-label="Player experience"></progress><small id="battlePlayerProgress">0 / 80 XP · 0 wins</small></div>
+                  </div>
+                  <canvas id="battlePlayerSprite" width="32" height="32" aria-hidden="true"></canvas>
+                </div>
+                <div class="battle-vs" aria-hidden="true">VS</div>
+                <div class="battle-fighter enemy">
+                  <div class="duel-fighter-readout">
+                    <strong id="battleOpponentName">Rival</strong>
+                    <div class="duel-fighter-badges"><span class="duel-level" id="battleOpponentLevel">Lv. 1</span><span class="battle-element-badge" id="battleOpponentElement">Choose type</span></div>
+                    <span class="battle-meter-label" id="battleOpponentHealthLabel">HEALTH</span><div class="battle-health"><i id="battleOpponentHealth"></i></div>
+                    <span class="battle-meter-label">ENERGY</span><div class="battle-energy"><i id="battleOpponentEnergy"></i></div>
+                    <small id="battleOpponentMove">Waiting for battle</small>
+                    <div class="duel-progression"><progress id="battleOpponentXp" value="0" max="80" aria-label="Rival experience"></progress><small id="battleOpponentProgress">0 / 80 XP · 0 wins</small></div>
+                  </div>
+                  <canvas id="battleOpponentSprite" width="32" height="32" aria-hidden="true"></canvas>
+                </div>
+              </div>
+              <p class="battle-log" id="battleLog" aria-live="polite">Choose two companions, their element types, and attack themes.</p>
+              <p class="game-footnote">Fighters choose their own moves. The winner earns XP toward their next level.</p>
+            </article>
+          </section>
+          <section class="game-panel" data-game-panel="dungeon" id="dungeonGameMount" hidden></section>
+          <section class="game-panel" data-game-panel="pairs" hidden>
+            <article class="game-card">
+              <div class="game-card-heading"><div><span class="game-kicker">PX BUDDY ARCADE · 03</span><h2>Buddy Maze</h2><p>Clear the grid, collect pellets and power orbs, and outmaneuver three roaming pixel chasers.</p></div><span class="battle-round" id="pairsMoves">SCORE 0</span></div>
+              <div class="game-stage maze-stage"><canvas id="pairCanvas" width="480" height="720" aria-label="Buddy Maze game area"></canvas><div class="game-overlay" id="pairsOverlay"><strong id="pairsOverlayTitle">Ready?</strong><span id="pairsOverlayMessage">Choose a direction; your buddy glides until the maze turns them. Three chasers are on patrol.</span></div></div>
+              <div class="game-controls"><span>ARROW KEYS / WASD choose a direction · Your buddy glides Pac-Man-style. Power orbs briefly turn all chasers blue.</span><button class="primary-button" id="pairsRestart" type="button">Start maze</button></div>
+            </article>
+          </section>
+          <section class="game-panel" data-game-panel="catch" hidden>
+            <article class="game-card">
+              <div class="game-card-heading"><div><span class="game-kicker">PX BUDDY ARCADE · 04</span><h2>Sky Flap</h2><p>Guide your buddy through the gaps before the scrolling pipes close in.</p></div><div class="game-scoreboard"><span>PASS <strong id="catchScore">0</strong></span><span>BEST <strong id="catchBest">0</strong></span></div></div>
+              <div class="game-stage"><canvas id="catchCanvas" width="480" height="720" aria-label="Sky Flap game area"></canvas><div class="game-overlay" id="catchOverlay"><strong id="catchOverlayTitle">Ready?</strong><span id="catchOverlayMessage">Press Space, ↑, or tap to flap.</span></div></div>
+              <div class="game-controls"><span>SPACE / ↑ or tap the game to flap upward.</span><button class="primary-button" id="catchStart" type="button">Start flapping</button><button class="mini-tool-button" id="catchRestart" type="button">Restart</button></div>
+            </article>
+          </section>
+            </div>
+          </section>
+        </section>
+
+        <section class="screen settings-screen" id="settingsView" hidden>
+          <div class="studio-intro retro-heading"><div class="eyebrow">MAKE PX BUDDY FEEL LIKE YOURS</div><h1>Settings</h1><p>Your display, sounds, downloads, and desktop bubble preferences.</p></div>
+          <div class="settings-grid">
+            <section class="settings-card offline-data-card" aria-labelledby="offlineDataTitle">
+              <div class="settings-card-heading"><span>00</span><div><h2 id="offlineDataTitle">Offline & local data</h2><p>PX Buddy runs in this browser. Your companions, drafts, and preferences stay in this browser profile.</p></div></div>
+              <div class="offline-state-row"><span class="offline-state-dot" id="offlineStateDot" aria-hidden="true"></span><strong id="offlineStateLabel">Checking connection…</strong><span id="offlineStorageEstimate">Checking saved space…</span></div>
+              <div class="offline-data-actions"><button class="mini-tool-button" id="installPwaButton" type="button">Install PX Buddy</button><button class="mini-tool-button" id="persistLocalDataButton" type="button">Protect saved data</button><button class="mini-tool-button" id="backupLocalDataButton" type="button">Download backup</button><button class="mini-tool-button" id="restoreLocalDataButton" type="button">Restore backup</button><button class="mini-tool-button danger-tool-button" id="clearLocalDataButton" type="button">Clear saved data</button><input id="restoreLocalDataFile" type="file" accept="application/json,.json" hidden /></div>
+              <small id="offlineDataNote">Install or open PX Buddy once while connected to prepare offline use. Clearing saved data keeps the offline app files available.</small>
+            </section>
+            <section class="settings-card theme-picker" aria-labelledby="themePickerTitle">
+              <div class="settings-card-heading"><div><h2 id="themePickerTitle">Theme palette</h2><p>Choose a color palette and backdrop. Each pack has a light and dark version.</p></div></div>
+              <div id="themePaletteCards" class="theme-palette-cards" role="group" aria-label="Theme palette"></div>
+              <div class="settings-theme"><strong>Color mode</strong><div class="theme-switch" role="group" aria-label="Color mode"><button type="button" data-theme-option="light" aria-pressed="true">Light</button><button type="button" data-theme-option="dark" aria-pressed="false">Dark</button></div></div>
+            </section>
+            <section class="settings-card"><div class="settings-card-heading"><span>01</span><div><h2>Downloads</h2><p>Choose where PX Buddy saves exported files.</p></div></div><div class="settings-path-row"><span id="settingsDownloadLocation">System Downloads</span><button class="mini-tool-button" id="chooseDownloadDirectory" type="button">Choose folder</button><button class="mini-tool-button" id="resetDownloadDirectory" type="button">Reset</button></div><small>Applies to exports from tools, sprite downloads, and generated files.</small></section>
+            <section class="settings-card" aria-labelledby="bubbleSettingsTitle">
+              <div class="settings-card-heading"><div><h2 id="bubbleSettingsTitle">Bubble appearance</h2><p>Style the speech bubble that opens when you click any active desktop companion.</p></div></div>
+              <div class="bubble-settings-layout">
+                <figure class="bubble-example">
+                  <figcaption>Static preview</figcaption>
+                  <div class="bubble-appearance bubble-static-preview" id="settingsBubblePreview" data-style="glass" aria-hidden="true">
+                    <span class="bubble-close">×</span><span class="bubble-open-menu">Open Menu</span>
+                    <div class="bubble-kicker"><span></span> YOUR COMPANION</div>
+                    <strong class="bubble-name">PX Buddy</strong>
+                    <p class="bubble-prompt-hint">What can I help with?</p>
+                    <div class="bubble-composer-row">
+                      <span class="bubble-prompt-sample">Find a color palette</span>
+                      <div class="bubble-composer-actions"><span class="bubble-attach">＋</span><span class="bubble-send">↗</span></div>
+                    </div>
+                    <div class="bubble-actions"><span class="bubble-action">✳ Creator</span><span class="bubble-action">🐾 Pet</span><span class="bubble-action">⌁ Hide</span></div>
+                    <span class="bubble-tail"></span>
+                  </div>
+                </figure>
+                <div class="bubble-settings-controls">
+                  <label>Style<select id="bubbleStyle"><option value="glass">Frosted glass</option><option value="mist">Soft mist</option><option value="midnight">Midnight</option><option value="paper">Warm paper</option><option value="pixel">Pixel outline</option></select></label>
+                  <label>Accent<input id="bubbleAccent" type="color" value="#343941" /></label>
+                  <label>Text size <output id="bubbleTextSizeValue">11 px</output><input id="bubbleTextSize" type="range" min="10" max="16" value="11" /></label>
+                  <label>Opacity <output id="bubbleOpacityValue">92%</output><input id="bubbleOpacity" type="range" min="64" max="100" value="92" /></label>
+                </div>
+              </div>
+            </section>
+            <section class="settings-card"><div class="settings-card-heading"><span>03</span><div><h2>Sound & motion</h2><p>Optional 8-bit sounds and reduced motion.</p></div></div><label class="settings-toggle"><input id="settingsSound" type="checkbox" checked /><span><strong>8-bit music and sound effects</strong><small>Procedural game soundtracks and tones for clicks, feeding, and play.</small></span></label><label class="settings-toggle"><input id="settingsVoice" type="checkbox" /><span><strong>8-bit companion voice</strong><small>Plays a quick burst of retro chirps during desktop companion dialogue.</small></span></label><label class="settings-toggle"><input id="settingsReduceMotion" type="checkbox" /><span><strong>Reduce animation</strong><small>Use calmer transitions and fewer motion effects.</small></span></label></section>
+            <section class="settings-card support-links-settings" id="supportLinksSettings" aria-labelledby="supportLinksTitle">
+              <div class="settings-card-heading"><span>04</span><div><h2 id="supportLinksTitle">Creator support link</h2><p>Add your public support-page URL. PX Buddy opens it only when someone chooses the support button.</p></div></div>
+              <label class="support-link-field" for="supportPageUrl">One-time tips / support page URL<input id="supportPageUrl" type="url" maxlength="300" placeholder="https://ko-fi.com/yourname" autocomplete="url" /></label>
+              <div class="support-link-actions"><button class="mini-tool-button" id="saveSupportLinks" type="button">Save links</button><span id="supportLinksStatus" role="status" aria-live="polite">Links stay on this device.</span></div>
+              <small>Use secure HTTPS links from your payment or storefront provider. These fields do not collect or store payment details.</small>
+            </section>
+          </div>
+        </section>
+
+        <section class="screen support-screen" id="supportView" hidden>
+          <div class="support-heading-row"><button class="mini-tool-button" id="supportBack" type="button">← Back</button><span class="eyebrow">OPTIONAL · ONE-TIME SUPPORT</span></div>
+          <section class="support-hero">
+            <div class="support-hero-logo"><img src="assets/px-buddy-icon.png" alt="" /></div>
+            <div><div class="eyebrow">MADE WITH PIXELS, LOCALLY</div><h1>Help PX Buddy grow</h1><p>Tips help fund more companions, games, and creative tools. PX Buddy’s core features and local generation stay available without a purchase.</p></div>
+          </section>
+          <div class="support-options">
+            <article class="support-option support-tip-card">
+              <div class="support-option-icon" aria-hidden="true">♡</div><div class="support-option-kicker">THANK YOU, YOUR WAY</div>
+              <h2>Leave a one-time tip</h2><p>Choose any amount on the support page. A small contribution is lovely; there is no subscription.</p>
+              <div class="support-tip-suggestions" aria-label="Suggested tip amounts"><span>$1</span><span>$3</span><span>$5</span><small>suggested · USD</small></div>
+              <button class="support-primary-button" id="openSupportPage" type="button" disabled>Set up a support link</button>
+              <small class="support-button-note" id="supportPageNote">Add your public tip-page URL in Settings to activate this button.</small>
+            </article>
+          </div>
+          <div class="support-promise"><span aria-hidden="true">▦</span><p><strong>PX Buddy stays useful for free.</strong> Supporting the creator is optional. The bundled local companion model does not charge per generation.</p></div>
+          <button class="support-settings-link" id="openSupportSettings" type="button">Configure payment links in Settings ↗</button>
+        </section>
+
+        <section class="screen" id="studioView" hidden>
+          <div class="studio-intro retro-heading">
+            <div class="eyebrow">MAKE A SIDEKICK OF YOUR OWN</div>
+            <h1>Companion Creator</h1>
+            <p>Describe a new companion, generate its pixel art, then refine it and place it on the desktop.</p>
+          </div>
+
+          <div class="studio-layout">
+            <div class="studio-form-card">
+              <details class="prompt-builder" id="promptBuilder">
+                <summary><span>IDEA BUILDER</span><span>shape a richer prompt</span></summary>
+                <div class="prompt-builder-grid">
+                  <label>Character or creature<input id="ideaSubject" maxlength="80" placeholder="forest ranger, fox mage…" /></label>
+                  <label>Body or silhouette<input id="ideaSilhouette" maxlength="80" placeholder="small and round, tall with wings…" /></label>
+                  <label>Pose<select id="ideaPose"><option value="">Choose a pose</option><option>standing, facing forward</option><option>walking with one foot raised</option><option>sitting with legs crossed</option><option>running with a determined look</option><option>waving with one hand</option><option>holding an object in both hands</option><option>floating in a relaxed pose</option></select></label>
+                  <label>Clothing or armor<input id="ideaOutfit" maxlength="80" placeholder="layered cloak, silver armor…" /></label>
+                  <label>Face or expression<select id="ideaExpression"><option value="">Choose an expression</option><option>bright friendly smile</option><option>calm thoughtful expression</option><option>confident cheerful expression</option><option>curious wide-eyed look</option><option>sleepy relaxed expression</option></select></label>
+                  <label>Markings or materials<input id="ideaMarkings" maxlength="80" placeholder="gold freckles, striped fur…" /></label>
+                  <label>Prop or accessory<input id="ideaAccessory" maxlength="80" placeholder="small satchel, flower crown…" /></label>
+                  <label>Color direction<select id="ideaPalette"><option value="">Choose a palette</option><option>warm sunset colors with cream highlights</option><option>cool ocean blues with mint accents</option><option>forest greens with golden details</option><option>soft pastel colors with dark outlines</option><option>limited grayscale with one bright accent</option><option>deep violet and teal with bright highlights</option></select></label>
+                </div>
+                <div class="prompt-builder-actions"><button class="mini-tool-button" id="surprisePrompt" type="button">Surprise me</button><button class="mini-tool-button" id="composePrompt" type="button">Build prompt</button></div>
+              </details>
+              <label class="field-label" for="studioPrompt">YOUR COMPANION PROMPT</label>
+              <textarea id="studioPrompt" class="studio-prompt" rows="4" maxlength="1200" placeholder="front-view person wearing a red cape and holding a sword…"></textarea>
+              <div class="field-hint" id="studioPromptHint">Try a short phrase such as “front-view knight with sword” or “woman with red cape.” This fast model works best with familiar English sprite descriptions.</div>
+              <div class="reference-row creator-import-row">
+                <input id="spriteImportInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+                <button class="reference-button" id="importSpriteImage" type="button">＋ Pixelize an image as a companion</button>
+                <label class="remove-background-option"><input id="removeImageBackground" type="checkbox" /> Remove flat edge background</label>
+              </div>
+              <div class="image-detail-control">
+                <label for="importDetail">UPLOADED IMAGE DETAIL <output id="importDetailValue" for="importDetail">50%</output></label>
+                <input id="importDetail" type="range" min="0" max="100" value="50" step="1" />
+                <p>Lower values create chunkier pixel art. At 95–100%, PX Buddy keeps the uploaded image as a smooth companion while retaining a pixel sprite fallback.</p>
+              </div>
+              <label class="facing-select-label" for="companionFacing">ART VIEW<select id="companionFacing" class="shape-select"><option value="front">Front-facing · face visible</option><option value="back">Back-facing · facing away</option></select></label>
+              <label class="field-label name-label" for="studioName">GIVE THEM A NAME <span>OPTIONAL</span></label>
+              <input id="studioName" class="name-input" maxlength="24" placeholder="New Buddy" />
+              <button class="primary-button" id="createPreview" type="button"><span>✧</span> Generate from description</button>
+              <div class="privacy-note"><span>◈</span> Prompts and generated images stay on this PC. No API key or per-image API credits are needed.</div>
+              <details class="pet-creator" id="petCreator">
+                <summary>Pet mode · HUD and snack</summary>
+                <div class="pet-creator-grid">
+                  <label for="petHudStyle">HUD STYLE<select id="petHudStyle" class="shape-select"><option value="pixel">Cute pixel HUD</option><option value="glass">Frosted glass</option><option value="compact">Compact bars</option></select></label>
+                  <label for="petHudColor">HUD ACCENT<input id="petHudColor" type="color" value="#ffdc78" /></label>
+                  <label class="pet-snack-prompt" for="petSnackPrompt">GENERATE A FEEDING SNACK<input id="petSnackPrompt" class="name-input" maxlength="40" placeholder="strawberry cake, fish treat…" /></label>
+                  <div class="pet-snack-preview"><canvas id="petSnackPreview" width="16" height="16" aria-label="Generated snack preview"></canvas><span id="petSnackName">Berry bite</span><button class="mini-tool-button" id="generateSnack" type="button">Generate snack</button></div>
+                </div>
+                <label class="pet-scale-label" for="petHudScale">HUD SIZE <input id="petHudScale" type="range" min="75" max="125" value="100" /></label>
+                <p class="field-hint">Snack art is generated locally from your description. Save the companion to sync pet settings to the desktop.</p>
+              </details>
+            </div>
+
+            <div class="preview-card" id="previewCard">
+              <div class="preview-topline"><span>PREVIEW</span><span class="preview-status" id="previewStatus">YOUR CREATION</span><button class="preview-expand-button" id="expandPreview" type="button" aria-label="Open a larger companion preview" title="Open a larger preview">⤢</button></div>
+              <div class="preview-avatar-wrap" id="previewAvatarWrap">
+                <canvas class="companion-creature preview-avatar" id="previewAvatar" width="32" height="32" aria-hidden="true"></canvas>
+                <div class="preview-loading" id="previewLoading" role="status" aria-live="polite" hidden><span class="pixel-loader" aria-hidden="true"></span><span>Making your companion…</span><span class="preview-elapsed" id="previewElapsed" aria-hidden="true">0.0 seconds</span></div>
+              </div>
+              <h2 id="previewName">A new friend</h2>
+              <p id="previewVibe">Your prompt will shape their look and feel.</p>
+              <div class="character-options" id="characterOptions" aria-label="Companion customization">
+                <div class="character-option-group">
+                  <span class="option-caption">IDLE MOTION</span>
+                  <div class="motion-options">
+                    <button class="motion-option" type="button" data-motion="float" aria-pressed="false" disabled>Float</button>
+                    <button class="motion-option" type="button" data-motion="bounce" aria-pressed="false" disabled>Bounce</button>
+                    <button class="motion-option" type="button" data-motion="breathe" aria-pressed="false" disabled>Breathe</button>
+                  </div>
+                </div>
+                <div class="character-option-group companion-voice-options">
+                  <div class="companion-voice-heading">
+                    <label class="option-caption" for="companionVoicePitch">VOICE PITCH</label>
+                    <output id="companionVoicePitchValue" for="companionVoicePitch">Default</output>
+                  </div>
+                  <input id="companionVoicePitch" type="range" min="-12" max="12" step="1" value="0" />
+                  <button class="mini-tool-button" id="previewCompanionVoice" type="button">Preview voice</button>
+                </div>
+              </div>
+              <button class="save-button" id="saveCompanion" type="button" disabled>Save and show in browser</button>
+            </div>
+          </div>
+
+          <section class="pixel-editor" aria-labelledby="pixelWorkshopTitle">
+            <div class="pixel-editor-heading"><h2 id="pixelWorkshopTitle">Pixel Workshop</h2><span id="pixelResolutionLabel">32 × 32</span></div>
+            <div class="pixel-workshop-layout">
+              <div class="pixel-workshop-stage">
+                <div class="pixel-canvas-frame" id="pixelCanvasFrame">
+                  <img class="reference-overlay" id="referenceOverlay" alt="" hidden />
+                  <canvas id="pixelCanvas" width="32" height="32" aria-label="32 by 32 pixel art canvas" aria-describedby="pixelEditorHint"></canvas>
+                  <div class="pixel-grid" aria-hidden="true"></div>
+                </div>
+                <div class="pixel-editor-hint" id="pixelEditorHint">Create a preview to unlock the pixel tools.</div>
+              </div>
+
+              <div class="pixel-workshop-controls" role="region" aria-label="Pixel Workshop controls" tabindex="0">
+                <div class="resolution-row">
+                  <label for="editorResolution">Resolution</label>
+                  <select class="shape-select" id="editorResolution" aria-label="Pixel editing resolution"><option value="32">32 × 32</option><option value="64">64 × 64</option><option value="128">128 × 128</option></select>
+                  <label for="brushSize">Brush</label>
+                  <select class="shape-select" id="brushSize" aria-label="Pixel brush size"><option value="1">1 px</option><option value="2">2 px</option><option value="4">4 px</option></select>
+                </div>
+                <div class="pixel-toolbar" role="toolbar" aria-label="Pixel drawing tools">
+                  <button class="pixel-tool selected" type="button" data-draw-tool="pencil" title="Pencil" aria-label="Pencil" aria-pressed="true">✎</button>
+                  <button class="pixel-tool" type="button" data-draw-tool="fill" title="Fill area" aria-label="Fill area" aria-pressed="false">▨</button>
+                  <button class="pixel-tool" type="button" data-draw-tool="eyedropper" title="Pick a pixel color" aria-label="Pick a pixel color" aria-pressed="false">⌕</button>
+                  <button class="pixel-tool" type="button" data-draw-tool="eraser" title="Eraser" aria-label="Eraser" aria-pressed="false">⌫</button>
+                  <button class="pixel-tool text-tool" id="undoPixel" type="button" title="Undo" aria-label="Undo" disabled>↶</button>
+                  <button class="pixel-tool text-tool" id="redoPixel" type="button" title="Redo" aria-label="Redo" disabled>↷</button>
+                </div>
+                <div class="pixel-palette-heading"><span>Palette</span><label class="custom-color-label" title="Choose a custom color">＋<input id="customColor" type="color" value="#b6a5f2" aria-label="Choose a custom color" /></label></div>
+                <div class="pixel-palette" id="pixelPalette" aria-label="Pixel colors"></div>
+                <div class="pixel-editor-footer">
+                  <button class="mini-tool-button" id="mirrorPixels" type="button" aria-pressed="false">Mirror off</button>
+                  <button class="mini-tool-button" id="clearPixels" type="button">Clear art</button>
+                </div>
+                <section class="pixel-lab-tools" aria-label="Pixel lab tools">
+                  <div class="model-palette-tools">
+                    <div class="model-palette-heading"><strong>Sprite colors</strong></div>
+                    <div class="model-palette-swatches" id="modelPaletteSwatches" aria-label="Colors sampled from the current companion"></div>
+                    <div class="model-palette-replace"><label for="replacementColor">Replace selected with</label><input id="replacementColor" type="color" value="#f2a7cb" /><button class="mini-tool-button" id="replaceModelColor" type="button" disabled>Replace color</button></div>
+                  </div>
+                  <div class="pixel-transform-tools" role="toolbar" aria-label="Sprite transforms">
+                    <button class="mini-tool-button" id="flipHorizontal" type="button" disabled>Flip H</button>
+                    <button class="mini-tool-button" id="flipVertical" type="button" disabled>Flip V</button>
+                    <button class="mini-tool-button" id="rotateSprite" type="button" disabled>Rotate 90°</button>
+                    <button class="mini-tool-button" id="centerSprite" type="button" disabled>Center</button>
+                    <button class="mini-tool-button" id="restoreGenerated" type="button" disabled>Restore original</button>
+                  </div>
+                  <div class="pixel-lab-actions">
+                    <button class="mini-tool-button" id="extractPalette" type="button">Extract palette</button>
+                    <button class="mini-tool-button" id="applyPalette" type="button" disabled>Apply palette</button>
+                    <label for="exportScale">PNG scale</label>
+                    <select class="shape-select" id="exportScale"><option value="4">4×</option><option value="2">2×</option><option value="8">8×</option></select>
+                    <button class="mini-tool-button" id="exportSprite" type="button" disabled>Export PNG</button>
+                    <button class="mini-tool-button" id="copyPrompt" type="button">Copy prompt</button>
+                  </div>
+                  <div class="pixel-lab-note" id="paletteSourceNote">Palette extraction uses the local reference image, or the current sprite if there is no reference.</div>
+                </section>
+                <div class="reference-row">
+                  <input id="referenceInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+                  <button class="reference-button" id="loadReference" type="button">＋ Add image reference</button>
+                  <span class="reference-file-label" id="referenceFileLabel">Optional · PNG, JPG, WebP</span>
+                </div>
+                <div class="reference-settings" id="referenceSettings" hidden>
+                  <label for="referenceOpacity">Trace opacity</label>
+                  <input id="referenceOpacity" type="range" min="5" max="75" value="28" />
+                  <button class="mini-tool-button" id="toggleReference" type="button">Hide</button>
+                  <button class="mini-tool-button remove-reference" id="removeReference" type="button" aria-label="Remove reference image">×</button>
+                </div>
+                <div class="reference-note">The reference stays on this device for tracing and palette sampling.</div>
+              </div>
+            </div>
+          </section>
+
+          <div class="saved-section">
+            <div class="saved-heading"><div class="section-label">YOUR COMPANIONS</div><span id="savedCount">1 saved</span></div>
+            <div class="saved-list" id="savedList"></div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="statusbar">
+        <span class="status-pulse"></span>
+        <span>PX BUDDY</span>
+        <span class="status-divider">·</span>
+        <span>LOCAL PIXEL STUDIO</span>
+        <button id="toggleDesktopCompanion" type="button" title="Hide desktop companion" aria-label="Hide desktop companion">Hide pet</button>
+        <div class="statusbar-controls">
+          <div class="theme-switch" role="group" aria-label="Interface appearance">
+            <button type="button" data-theme-option="light" aria-pressed="true">Light</button>
+            <button type="button" data-theme-option="dark" aria-pressed="false">Dark</button>
+          </div>
+          <button class="support-creator-button" id="supportCreator" type="button">♡ Support the creator</button>
+        </div>
+        <button id="aboutButton" title="About PX Buddy">ⓘ</button>
+      </footer>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+    <dialog class="chat-image-dialog" id="chatImageDialog" aria-labelledby="chatImageName">
+      <form method="dialog" class="chat-image-dialog-head">
+        <h2 id="chatImageName">Image preview</h2>
+        <button type="submit" class="preview-dialog-close" aria-label="Close image preview" autofocus>×</button>
+      </form>
+      <img id="chatImageFull" alt="" />
+    </dialog>
+    <dialog class="companion-preview-dialog" id="companionPreviewDialog" aria-labelledby="expandedPreviewName">
+      <div class="companion-preview-dialog-content">
+        <div class="companion-preview-dialog-head">
+          <div><div class="eyebrow">COMPANION PREVIEW</div><h2 id="expandedPreviewName">A new friend</h2></div>
+          <button class="preview-dialog-close" id="closeExpandedPreview" type="button" aria-label="Close larger preview">×</button>
+        </div>
+        <div class="expanded-preview-stage"><canvas id="expandedPreviewAvatar" width="32" height="32" aria-hidden="true"></canvas></div>
+        <p id="expandedPreviewVibe">Your prompt will shape their look and feel.</p>
+      </div>
+    </dialog>
+    <dialog class="rename-dialog" id="renameDialog" aria-labelledby="renameTitle">
+      <form id="renameForm" method="dialog">
+        <div class="eyebrow">COMPANION NAME</div>
+        <h2 id="renameTitle">Give them a name</h2>
+        <label for="renameInput">NAME</label>
+        <input id="renameInput" maxlength="24" autocomplete="off" required />
+        <div class="rename-actions"><button type="button" class="mini-tool-button" id="cancelRename">Cancel</button><button type="submit" class="primary-button">Save name</button></div>
+      </form>
+    </dialog>
+    <dialog class="rename-dialog companion-delete-dialog" id="deleteCompanionDialog" aria-labelledby="deleteCompanionTitle" aria-describedby="deleteCompanionNote">
+      <form id="deleteCompanionForm" method="dialog">
+        <h2 id="deleteCompanionTitle">Delete companion?</h2>
+        <p id="deleteCompanionNote"></p>
+        <div class="rename-actions">
+          <button type="button" class="mini-tool-button" id="cancelDeleteCompanion" autofocus>Cancel</button>
+          <button type="submit" class="primary-button">Delete companion</button>
+        </div>
+      </form>
+    </dialog>
+    <div class="browser-companion-layer" id="browserCompanionLayer" aria-label="Browser companion" hidden>
+      <button class="browser-companion" id="browserCompanion" type="button" aria-label="Open companion options">
+        <canvas id="browserCompanionCanvas" width="32" height="32" aria-hidden="true"></canvas>
+        <span class="browser-companion-shadow" aria-hidden="true"></span>
+      </button>
+      <section class="browser-companion-bubble bubble-appearance" id="browserCompanionBubble" data-style="glass" hidden aria-label="Browser companion request">
+        <button class="bubble-close" id="browserCompanionClose" type="button" aria-label="Close companion bubble">×</button>
+        <button class="bubble-open-menu" id="browserCompanionMenu" type="button">Open Menu</button>
+        <div class="bubble-kicker"><span></span> YOUR COMPANION</div>
+        <strong class="bubble-name" id="browserCompanionName">PX Buddy</strong>
+        <p class="bubble-prompt-hint bubble-message" id="browserCompanionStatus">What can I help with?</p>
+        <form class="bubble-prompt-form" id="browserCompanionForm">
+          <div class="bubble-composer-row">
+            <textarea id="browserCompanionInput" rows="2" maxlength="600" placeholder="Type a request…" aria-label="Type a request"></textarea>
+            <div class="bubble-composer-actions"><button class="bubble-attach" id="browserCompanionAttach" type="button" title="Attach files" aria-label="Attach files">＋</button><button class="bubble-send" type="submit" aria-label="Send request">↗</button></div>
+          </div>
+        </form>
+        <input id="browserCompanionFileInput" type="file" multiple hidden />
+        <div class="bubble-files" id="browserCompanionFiles" hidden></div>
+        <div class="bubble-actions">
+          <button class="bubble-action" id="browserCompanionCreator" type="button"><span>✳</span> Creator</button>
+          <button class="bubble-action" id="browserCompanionChat" type="button"><span>✦</span> Chat</button>
+          <button class="bubble-action" id="browserCompanionHide" type="button"><span>⌁</span> Hide</button>
+        </div>
+        <span class="bubble-tail" aria-hidden="true"></span>
+      </section>
+    </div>
+  </body>
+</html>

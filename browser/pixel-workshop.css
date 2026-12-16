@@ -1,0 +1,168 @@
+/* The canvas and its tool rail share the full width of Companion Creator. */
+#studioView .pixel-editor {
+  padding: 12px;
+}
+
+#studioView .pixel-editor-heading {
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+#pixelWorkshopTitle {
+  margin: 0;
+  color: inherit;
+  font: 670 15px/1.2 var(--ui-font);
+  letter-spacing: -.02em;
+}
+
+.pixel-workshop-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(8px, 2vw, 18px);
+}
+
+.pixel-workshop-stage {
+  position: sticky;
+  top: 8px;
+  min-width: 0;
+  text-align: center;
+}
+
+.pixel-workshop-stage .pixel-canvas-frame {
+  width: min(100%, 420px, 43vh);
+  margin: 0 auto 8px;
+}
+
+.pixel-workshop-stage .pixel-editor-hint {
+  max-width: 28ch;
+  margin: 0 auto;
+  text-wrap: balance;
+}
+
+.pixel-workshop-controls {
+  min-width: 0;
+  max-height: clamp(228px, 47vh, 440px);
+  padding: 3px 8px 8px 3px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+
+.pixel-workshop-controls .resolution-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+  grid-template-rows: auto auto;
+  gap: 4px 6px;
+  margin: 0 0 8px;
+}
+
+.pixel-workshop-controls .resolution-row label {
+  font-size: 9px;
+  letter-spacing: .02em;
+}
+
+.pixel-workshop-controls .resolution-row select {
+  width: 100%;
+  margin: 0;
+  padding: 3px 4px;
+  font-size: 10px;
+}
+
+.pixel-workshop-controls .pixel-toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(26px, 1fr));
+  gap: 4px;
+}
+
+.pixel-workshop-controls .pixel-tool {
+  width: 100%;
+  min-width: 0;
+}
+
+.pixel-workshop-controls .pixel-palette {
+  grid-template-columns: repeat(auto-fill, minmax(18px, 1fr));
+  gap: 5px;
+  margin: 6px 1px 0;
+}
+
+.pixel-workshop-controls .pixel-swatch {
+  width: min(100%, 29px);
+}
+
+.pixel-workshop-controls .custom-color-label:focus-within,
+.pixel-workshop-controls:focus-visible {
+  outline: 2px solid #9278d6;
+  outline-offset: 1px;
+}
+
+.pixel-workshop-controls .pixel-editor-footer,
+.pixel-workshop-controls .pixel-transform-tools,
+.pixel-workshop-controls .pixel-lab-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.pixel-workshop-controls .mini-tool-button,
+.pixel-workshop-controls .reference-button {
+  min-width: 0;
+  padding: 5px 4px;
+  font-size: 9px;
+  line-height: 1.15;
+  white-space: normal;
+}
+
+.pixel-workshop-controls .pixel-lab-tools {
+  display: grid;
+  gap: 8px;
+  padding: 7px;
+}
+
+.pixel-workshop-controls .model-palette-tools,
+.pixel-workshop-controls .pixel-lab-actions,
+.pixel-workshop-controls .pixel-lab-note {
+  margin-top: 0;
+}
+
+.pixel-workshop-controls .model-palette-tools {
+  padding: 0 0 8px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.pixel-workshop-controls .model-palette-replace {
+  gap: 5px;
+}
+
+.pixel-workshop-controls .model-palette-replace label {
+  width: 100%;
+}
+
+.pixel-workshop-controls #restoreGenerated {
+  grid-column: 1 / -1;
+}
+
+.pixel-workshop-controls .reference-row,
+.pixel-workshop-controls .reference-settings {
+  flex-wrap: wrap;
+}
+
+.pixel-workshop-controls .reference-file-label {
+  width: 100%;
+  font-size: 9px;
+}
+
+body[data-theme="dark"] .pixel-workshop-controls .model-palette-tools {
+  background: transparent;
+}
+
+@media (max-width: 490px) {
+  .pixel-workshop-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

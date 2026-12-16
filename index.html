@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#171523" />
+  <meta name="description" content="PX Buddy is a playful digital companion studio for pixel-art buddies, creative tools, and small games." />
+  <title>PX Buddy — Digital Companion Studio</title>
+  <link rel="icon" href="./assets/px-buddy-icon.png" />
+  <style>
+    :root{color-scheme:light;--ink:#211e2c;--muted:#625e6d;--line:#dad6e2;--violet:#7649b8;--shadow:0 22px 70px #2c21451a}
+    *{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 50% -15%,#dacaff 0,transparent 45%),linear-gradient(135deg,#f9f6ff,#edf8fc 55%,#fff7fb);font:16px/1.55 Inter,"Segoe UI",Arial,sans-serif}
+    a{color:inherit}.shell{width:min(1100px,calc(100% - 32px));margin:auto}.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 0}.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:800;letter-spacing:.06em}.brand img{width:48px;height:48px;object-fit:contain}.nav{display:flex;gap:18px;align-items:center;font-size:13px}.nav a{text-decoration:none;color:#514c5c}.nav a:hover{color:var(--violet)}
+    .hero{position:relative;display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center;padding:54px 6%;overflow:hidden;border:1px solid #fff;border-radius:30px;background:linear-gradient(115deg,#ffffffd9,#f4efffc9 60%,#e8f9f8c9);box-shadow:var(--shadow);backdrop-filter:blur(18px)}.eyebrow{color:var(--violet);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.hero h1{max-width:620px;margin:10px 0 14px;font-size:clamp(38px,6vw,64px);line-height:1.02;letter-spacing:-.055em}.hero p{max-width:620px;color:#625e6d;font-size:17px}.hero-art{display:grid;place-items:center;min-height:240px}.hero-art img{width:min(250px,70%);height:auto;filter:drop-shadow(0 20px 20px #4a3d6133);image-rendering:pixelated}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.button{display:inline-flex;min-height:45px;align-items:center;justify-content:center;padding:0 18px;border:1px solid #d4cbe1;border-radius:14px;background:#ffffffd9;text-decoration:none;font-weight:700;font-size:14px;box-shadow:0 6px 15px #46335c0c}.button.primary{color:#fff;border-color:transparent;background:linear-gradient(120deg,#6e4db2,#557fc4)}.button.support{color:#664580;background:#f8edff}.button[aria-disabled="true"]{opacity:.55;pointer-events:none}
+    .section{margin:26px 0;padding:28px;border:1px solid #fff;border-radius:24px;background:#ffffffb8;box-shadow:0 10px 34px #3021420b;backdrop-filter:blur(14px)}.section h2{margin:0 0 8px;font-size:25px;letter-spacing:-.035em}.section-lead{margin:0 0 18px;color:#625e6d}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.card{padding:19px;border:1px solid var(--line);border-radius:18px;background:#ffffffa6}.card .icon{display:grid;width:39px;height:39px;place-items:center;margin-bottom:12px;border-radius:13px;background:#f0e9ff;color:var(--violet);font-size:20px}.card h3{margin:0 0 5px;font-size:16px}.card p{margin:0;color:#625e6d;font-size:13px}.download-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.download{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border:1px solid var(--line);border-radius:16px;background:#fff}.download strong{display:block}.download small{color:#625e6d}.download a{flex:none;color:var(--violet);font-weight:750;font-size:13px;text-decoration:none}.notice{padding:14px 16px;border:1px solid #d5e9e1;border-radius:15px;color:#3e665a;background:#edfaf4;font-size:13px}.footer{display:flex;justify-content:space-between;gap:16px;padding:24px 0 36px;color:#625e6d;font-size:12px}.footer nav{display:flex;gap:14px}.footer a{text-decoration:none}
+    @media(max-width:760px){.hero{grid-template-columns:1fr;padding:34px 25px}.hero-art{min-height:140px;grid-row:1}.hero-art img{width:145px}.hero h1{font-size:42px}.nav{gap:9px}.nav a:nth-child(2){display:none}.grid{grid-template-columns:1fr}.download-grid{grid-template-columns:1fr}.section{padding:21px}.footer{flex-direction:column}}
+  </style>
+  <script src="./site-config.js"></script>
+</head>
+<body>
+  <header class="shell topbar">
+    <a class="brand" href="./"><img src="./assets/px-buddy-icon.png" alt="" /><span>PX BUDDY</span></a>
+    <nav class="nav" aria-label="Main navigation"><a href="#features">Features</a><a href="#downloads">Downloads</a><a href="#about">About</a></nav>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div><div class="eyebrow">YOUR LITTLE DESKTOP SIDEKICK</div><h1 id="heroTitle">Make room for a buddy.</h1><p>PX Buddy is a playful companion studio for creating pixel-art characters, using a built-in toolbox, and taking a break with small games. The browser app is local-first and installable for offline use.</p>
+        <div class="actions"><a class="button primary" id="tryBrowser" href="./browser/">Open the browser version ↗</a><a class="button" href="#downloads">Get PX Buddy</a><a class="button support" id="kofiTop" href="#" aria-disabled="true" hidden>Support on Ko-fi ♡</a></div>
+      </div>
+      <div class="hero-art"><img src="./assets/px-buddy-icon.png" alt="PX Buddy pixel-art logo" /></div>
+    </section>
+    <section class="section" id="features"><h2>A small studio for your desktop</h2><p class="section-lead">Create locally, then make PX Buddy feel like yours.</p>
+      <div class="grid">
+        <article class="card"><div class="icon" aria-hidden="true">▣</div><h3>Make a companion</h3><p>Generate pixel-art buddies with the bundled local model, refine their sprites, and keep them in your collection.</p></article>
+        <article class="card"><div class="icon" aria-hidden="true">✎</div><h3>Create and edit</h3><p>Use the studio for image work, documents, PDFs, and audio projects, with tools organized inside PX Buddy.</p></article>
+        <article class="card"><div class="icon" aria-hidden="true">✦</div><h3>Play together</h3><p>Take your companions into arcade games and turn them into a friendly desktop presence.</p></article>
+      </div>
+    </section>
+    <section class="section" id="downloads"><h2>Open PX Buddy</h2><p class="section-lead">Use the complete browser version right here. No archive or installer is needed.</p>
+      <div class="download-grid">
+        <div class="download"><div><strong>PX Buddy in your browser</strong><small>Companions and projects save in this browser profile. Install for offline use after your first visit.</small></div><a href="./browser/">Open PX Buddy ↗</a></div>
+      </div>
+      <p class="section-lead" style="margin:16px 0 0">Windows and Mac desktop builds are still distributed privately during beta.</p>
+    </section>
+    <section class="section" id="about"><h2>About PX Buddy</h2><p>PX Buddy is an independent, early-access digital companion studio. The desktop app and browser edition include companion creation, creative tools, and games. PX Buddy does not charge per local companion generation. The software is currently offered free; creator support is optional.</p><div class="notice">Companions, preferences, and Studio drafts stay in your browser profile. Install the browser app or open it once while online to cache its app files for offline use. Optional web tools and download links need internet when you choose to use them. Companion prompts and generated sprites use an on-device model in the desktop edition.</div><p id="contactLine" hidden style="margin:14px 0 0">Questions? <a id="contactLink" href="#">Contact PX Buddy support</a>.</p></section>
+  </main>
+  <footer class="shell footer"><span>© <span id="year"></span> PX Buddy · Digital Companion Studio</span><nav aria-label="Policies"><a href="./privacy.html">Privacy</a><a href="./refunds.html">Refunds</a><a href="./terms.html">Terms</a><a id="repoLink" href="#" hidden>GitHub ↗</a></nav></footer>
+  <script>
+    (()=>{const c=window.PXBuddySite||{},$=id=>document.getElementById(id);const repo=String(c.githubRepo||"").replace(/^https?:\/\/github\.com\//i,"").replace(/^\/+|\/+$/g,"");const release=repo?"https://github.com/"+repo+"/releases/latest/download/":"";const asset=(id,name)=>{if(!release||!name)return;const el=$(id);el.href=release+encodeURIComponent(name).replace(/%2F/gi,"/");el.removeAttribute("aria-disabled");el.textContent="Download ↓"};asset("windowsDownload",c.assets?.windows);asset("macDownload",c.assets?.mac);asset("extensionDownload",c.assets?.extension);if(c.kofiUrl){$("kofiTop").href=c.kofiUrl;$("kofiTop").hidden=false}if(c.githubRepo){const url=repo.startsWith("http")?repo:"https://github.com/"+repo;$("repoLink").href=url;$("repoLink").hidden=false}if(c.contactEmail){$("contactLink").href="mailto:"+c.contactEmail;$("contactLink").textContent=c.contactEmail;$("contactLine").hidden=false}else if(c.kofiUrl){$("contactLink").href=c.kofiUrl;$("contactLink").textContent="message the creator on Ko-fi";$("contactLine").hidden=false}$("year").textContent=new Date().getFullYear()})();
+  </script>
+</body>
+</html>
+

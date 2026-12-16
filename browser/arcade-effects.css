@@ -1,0 +1,83 @@
+.battle-arena {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-image: radial-gradient(circle, rgb(125 121 192 / .18) 1px, transparent 1.5px);
+  background-size: 15px 15px;
+}
+body[data-theme="dark"] .battle-arena {
+  background-image: radial-gradient(circle, rgb(166 159 222 / .2) 1px, transparent 1.5px);
+}
+
+.arcade-battle-fx {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.arcade-fx-ring {
+  width: clamp(56px, 10vw, 108px);
+  aspect-ratio: 1;
+  border: 2px solid var(--fx-color);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--fx-color) 13%, transparent);
+  box-shadow: inset 0 0 13px var(--fx-color), 0 0 12px var(--fx-color);
+}
+
+.arcade-fx-ring.is-guard { border-style: dashed; border-radius: 25%; }
+.arcade-fx-ring.is-charge { border-width: 3px; border-style: dotted; }
+.arcade-fx-ring.is-hit { width: 46px; border-width: 3px; }
+.arcade-fx-ring.is-victory { border-width: 3px; box-shadow: 0 0 0 5px #f9d97655, 0 0 24px var(--fx-color); }
+
+.arcade-fx-bolt,
+.arcade-fx-pixel {
+  width: 13px;
+  height: 13px;
+  border: 2px solid color-mix(in srgb, var(--fx-color) 46%, white);
+  background: var(--fx-color);
+  box-shadow: 0 0 12px var(--fx-color);
+}
+
+.arcade-fx-pixel { width: 9px; height: 9px; }
+.arcade-fx-bolt { clip-path: polygon(32% 0, 72% 0, 72% 23%, 100% 23%, 100% 74%, 72% 74%, 72% 100%, 32% 100%, 32% 74%, 0 74%, 0 23%, 32% 23%); }
+.arcade-fx-bolt.is-powerful { width: 28px; height: 28px; border-width: 5px; }
+.arcade-fx-number {
+  padding: 2px 5px;
+  border-radius: 5px;
+  color: white;
+  background: color-mix(in srgb, var(--fx-color) 40%, #191b32);
+  font: 700 clamp(10px, 1.6vw, 15px)/1.3 ui-monospace, monospace;
+  white-space: nowrap;
+}
+
+.pair-card.revealed { animation: arcade-card-turn .23s ease-out; }
+.pair-card.matched { animation: arcade-card-match .44s ease-out; }
+.game-overlay:not([hidden]) > strong { animation: arcade-result-in .28s ease-out both; }
+.stage-message:not([hidden]) > strong { animation: arcade-result-in .28s ease-out both; }
+
+@keyframes arcade-card-turn {
+  from { transform: perspective(260px) rotateY(65deg); opacity: .55; }
+  to { transform: perspective(260px) rotateY(0deg); opacity: 1; }
+}
+
+@keyframes arcade-card-match {
+  0%, 100% { scale: 1; }
+  42% { scale: 1.06; box-shadow: 0 0 0 4px #84cdb862; }
+}
+
+@keyframes arcade-result-in {
+  from { opacity: .3; translate: 0 7px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+.reduce-motion .battle-arena :is(canvas, .arcade-battle-fx),
+.reduce-motion .pair-card,
+.reduce-motion .game-overlay > strong,
+.reduce-motion .stage-message > strong { animation: none !important; transition: none !important; }
+.reduce-motion .arcade-battle-fx { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .battle-arena :is(canvas, .arcade-battle-fx), .pair-card, .game-overlay > strong, .stage-message > strong { animation: none !important; transition: none !important; }
+  .arcade-battle-fx { display: none; }
+}
