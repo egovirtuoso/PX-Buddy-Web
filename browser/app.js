@@ -37,27 +37,33 @@ const LEGACY_PROFILE_STORAGE_KEY = "pipstudio.profiles";
 const LEGACY_ACTIVE_PROFILE_STORAGE_KEY = "pipstudio.active";
 const CHAT_PROFILE = { ...DEFAULT_PROFILE, id: "pxbuddy-chat", name: "PX Buddy", vibe: "Create a companion to join you on the desktop.", prompt: "" };
 
-function parseCsvText(text) {
+function parseCsvText(text, delimiter = ",", preserveEmpty = false) {
+  text = text.replace(/^\uFEFF/, "");
   const rows = [];
   let row = [];
   let cell = "";
   let quoted = false;
+  let closed = false;
   for (let index = 0; index < text.length; index += 1) {
     const character = text[index];
+    if (closed && character !== delimiter && character !== "\n" && character !== "\r") throw Error("Unexpected characters after a quoted CSV field in record " + (rows.length + 1) + ".");
     if (quoted) {
       if (character === '"' && text[index + 1] === '"') { cell += '"'; index += 1; }
-      else if (character === '"') quoted = false;
+      else if (character === '"') { quoted = false; closed = true; }
       else cell += character;
     } else if (character === '"' && !cell) quoted = true;
-    else if (character === ",") { row.push(cell); cell = ""; }
+    else if (character === '"') throw Error("Unexpected quote in CSV record " + (rows.length + 1) + ".");
+    else if (character === delimiter) { row.push(cell); cell = ""; closed = false; }
     else if (character === "\n" || character === "\r") {
       if (character === "\r" && text[index + 1] === "\n") index += 1;
       row.push(cell); rows.push(row); row = []; cell = "";
-      if (rows.length >= 100000) break;
+      closed = false;
+      if (rows.length >= 100000 && index + 1 < text.length) throw Error("Split tables over 100,000 records into smaller files.");
     } else cell += character;
   }
-  if (cell || row.length) { row.push(cell); rows.push(row); }
-  return rows.filter((entry) => entry.some((value) => value.length));
+  if (quoted) throw Error("Unclosed CSV quote in record " + (rows.length + 1) + ".");
+  if (closed || cell || row.length) { row.push(cell); rows.push(row); }
+  return preserveEmpty ? rows : rows.filter((entry) => entry.some((value) => value.length));
 }
 
 function encodeBase64(text) {
@@ -182,7 +188,7 @@ const TOOL_REGISTRY = {
   },
   "sort-lines": {
     label: "Sort lines",
-    description: "Sort lines alphabetically while keeping blank lines at the end.",
+    description: "Sort non-empty lines alphabetically and discard blank lines.",
     run: (text) => {
       const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
       const sorted = text.split(/\r?\n/).filter((line) => line.trim()).sort(collator.compare).join("\n");
@@ -439,7 +445,7 @@ const EXTRA_TOOLS = {
   "html-escape": { label: "HTML escape", category: "Developer", description: "Escape special characters for safe HTML text.", run: (text) => { const output = text.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]); return { message: "HTML entities escaped.", output, fileName: "escaped.html.txt", fileText: output }; } },
   "html-unescape": { label: "HTML unescape", category: "Developer", description: "Decode common HTML entities locally.", run: (text) => { const area = document.createElement("textarea"); area.innerHTML = text; const output = area.value; return { message: "HTML entities decoded.", output, fileName: "unescaped.txt", fileText: output }; } },
   "json-to-csv": { label: "JSON to CSV", category: "Data", description: "Convert an array of JSON objects to CSV.", run: (text) => { const rows = JSON.parse(text); if (!Array.isArray(rows) || !rows.every((row) => row && typeof row === "object" && !Array.isArray(row))) throw new Error("Provide a JSON array of objects."); const headers = Array.from(new Set(rows.flatMap((row) => Object.keys(row)))); const output = [headers.map(csvEscape).join(","), ...rows.map((row) => headers.map((key) => csvEscape(typeof row[key] === "object" && row[key] !== null ? JSON.stringify(row[key]) : row[key])).join(","))].join("\n"); return { message: "Converted JSON rows to CSV.", output, fileName: "converted.csv", fileText: output }; } },
-  "csv-to-json": { label: "CSV to JSON", category: "Data", description: "Convert CSV rows to a JSON array of objects.", run: (text) => { const rows = parseCsvText(text); if (rows.length < 2) throw new Error("Add a CSV header and at least one data row."); const headers = rows[0].map((value, index) => value.trim() || "Column " + (index + 1)); const output = JSON.stringify(rows.slice(1).map((row) => Object.fromEntries(headers.map((header, index) => [header, row[index] || ""]))), null, 2); return { message: "Converted CSV rows to JSON.", output, fileName: "converted.json", fileText: output }; } },
+  "csv-to-json": { label: "CSV to JSON", category: "Data", description: "Convert CSV rows to a JSON array of objects.", run: (text) => { const rows = parseCsvText(text); if (rows.length < 2) throw new Error("Add a CSV header and at least one data row."); const headers = rows[0].map((value, index) => value.trim() || "Column " + (index + 1)); if (new Set(headers).size !== headers.length || rows.some(row => row.length !== headers.length)) throw Error("Inconsistent CSV columns. Run Validate CSV before conversion."); const output = JSON.stringify(rows.slice(1).map((row) => Object.fromEntries(headers.map((header, index) => [header, row[index] || ""]))), null, 2); return { message: "Converted CSV rows to JSON.", output, fileName: "converted.json", fileText: output }; } },
   "dedupe-csv": { label: "Remove duplicate CSV rows", category: "Data", description: "Remove exact duplicate rows while keeping the first.", run: (text) => { const rows = parseCsvText(text); if (!rows.length) throw new Error("Add CSV text first."); const seen = new Set(); const unique = rows.filter((row) => { const key = JSON.stringify(row); if (seen.has(key)) return false; seen.add(key); return true; }); const output = unique.map((row) => row.map(csvEscape).join(",")).join("\n"); return { message: "Removed " + (rows.length - unique.length) + " duplicate row(s).", output, fileName: "deduplicated.csv", fileText: output }; } },
   "json-stats": { label: "JSON inspector", category: "Data", description: "Validate JSON and report its type, size, and top-level keys.", run: (text) => { const value = JSON.parse(text); const type = Array.isArray(value) ? "array with " + value.length + " items" : value === null ? "null" : typeof value; const keys = value && typeof value === "object" && !Array.isArray(value) ? Object.keys(value) : []; return { message: "JSON is valid.", output: "Type: " + type + "\nCharacters: " + text.length + "\nTop-level keys: " + (keys.join(", ") || "—") }; } },
   "calculator": { label: "Calculator", category: "Utilities", description: "Evaluate a basic arithmetic expression locally.", run: (text) => { const result = parseMathExpression(text); const output = new Intl.NumberFormat(undefined, { maximumSignificantDigits: 12 }).format(result); return { message: "Calculated locally.", output: output }; } },
@@ -471,6 +477,7 @@ const EXTRA_TOOLS = {
 };
 Object.assign(TOOL_REGISTRY, EXTRA_TOOLS);
 Object.assign(TOOL_REGISTRY, window.PXBUDDY_EXTRA_TOOLS || {});
+registerBuddyTools(TOOL_REGISTRY);
 
 function enablePxbFileWorkflow(toolId, extensions, mode) {
   const tool = TOOL_REGISTRY[toolId];
@@ -484,9 +491,10 @@ function enablePxbFileWorkflow(toolId, extensions, mode) {
     if (files.some((file) => !supported(file))) throw new Error("Attach " + extensions.join(" or ") + " file(s) for this tool.");
     let input = text;
     if (mode === "csv-compare" || mode === "json-merge") {
-      if (files.length >= 2) input = (await Promise.all(files.slice(0, 2).map((file) => file.text()))).join("\n---\n");
-      else input = text;
+      if (files.length !== 2) throw Error("Attach exactly two files for this tool.");
+      input = (await Promise.all(files.map(file => file.text()))).join("\n---\n");
     } else {
+      if (files.length !== 1) throw Error("Attach one file for this tool.");
       const body = await files[0].text();
       if (mode === "csv-config") input = text.split(/\r?\n\s*\r?\n/)[0].trim() + "\n\n" + body;
       else input = body;
@@ -3758,6 +3766,7 @@ function formatBytes(bytes) {
 }
 
 function renderAttachments() {
+  if (typeof buddyAssistant !== "undefined") refreshToolMatches();
   elements.attachmentList.replaceChildren();
   releaseImagePreviews(pendingPreviewUrls);
   elements.attachmentList.hidden = attachedFiles.length === 0;
@@ -4181,7 +4190,7 @@ function chooseTool(prompt, sourceFiles = attachedFiles) {
   if (/split|extract pages/.test(text) && /pdf|pages/.test(text)) return "pdf-split";
   if (/rotate/.test(text) && /pdf/.test(text)) return "pdf-rotate";
   if (/create|make|export|save/.test(text) && /pdf/.test(text)) return "pdf-create";
-  if ((/pdf|inspect document|page count/.test(text) && hasPdf) || /pdf inspector|inspect pdf|pdf page count/.test(text)) return "pdf-info";
+  if ((/inspect document|page count|metadata|info|details/.test(text) && hasPdf) || /pdf inspector|inspect pdf|pdf page count/.test(text)) return "pdf-info";
   if (/resize/.test(text) && (/(image|photo|picture)/.test(text) || hasImage)) return "image-resize";
   if (/compress/.test(text) && (/(image|photo|picture)/.test(text) || hasImage)) return "image-compress";
   if (/convert/.test(text) && (/(image|photo|png|webp|jpe?g)/.test(text) || hasImage)) return "image-convert";
@@ -4228,33 +4237,83 @@ function chooseTool(prompt, sourceFiles = attachedFiles) {
   if (/reading time|how long to read|read aloud time/.test(text)) return "reading-time";
   if (/minify|compact json/.test(text) && (/json/.test(text) || sourceFiles.some((file) => /\.json$/i.test(file.name)))) return "minify-json";
   if (/format|pretty.?print|indent|validate/.test(text) && (/json/.test(text) || sourceFiles.some((file) => /\.json$/i.test(file.name)))) return "format-json";
-  if (/clean|duplicate|dedup|repeated lines/.test(text)) return "clean-text";
+  if (/clean (?:up )?(?:text|lines|list)|duplicate lines|dedup|repeated lines/.test(text)) return "clean-text";
   if (/sort lines|alphabetize lines/.test(text)) return "sort-lines";
   if (/reverse lines|reverse line order/.test(text)) return "reverse-lines";
   if (/remove (?:blank|empty) lines|delete empty lines/.test(text)) return "remove-empty";
   if (/extract (?:links|urls)|find (?:links|urls)|pull.*urls/.test(text)) return "extract-urls";
   if (/extract emails|find emails|email addresses/.test(text)) return "extract-emails";
-  if (/csv|spreadsheet|column summary/.test(text) && (/summari[sz]e|analy[sz]e|inspect|profile|csv/.test(text) || sourceFiles.some((file) => /\.csv$/i.test(file.name)))) return "csv-summary";
+  if ((/csv|spreadsheet|column summary/.test(text) || hasCsv) && /summari[sz]e|summary|analy[sz]e|inspect|profile/.test(text)) return "csv-summary";
   if (/base64.*(?:encode|to)|encode.*base64/.test(text)) return "base64-encode";
   if (/base64.*(?:decode|from)|decode.*base64/.test(text)) return "base64-decode";
-  if (/\bconvert\b/.test(text) && /\bto\b/.test(text)) return "convert-units";
   return null;
 }
 
-async function runTool(toolId, prompt, sourceFiles = attachedFiles) {
-  const tool = TOOL_REGISTRY[toolId];
-  if (!tool) return "";
+
+const buddyAssistant = createBuddyAssistant(TOOL_REGISTRY, chooseTool, inferFileTool);
+const toolMatches = document.getElementById("toolMatches");
+elements.chatInput.addEventListener("input", refreshToolMatches);
+function refreshToolMatches() {
+  const value = elements.chatInput.value;
+  const searching = value.startsWith("/") && !/[:\n]/.test(value);
+  const choices = searching ? buddyAssistant.search(value.length === 1 ? "text" : value)
+    : !value.trim() ? buddyAssistant.fileChoices(attachedFiles) : [];
+  if (searching || choices.length) elements.chatSuggestions.hidden = true;
+  toolMatches.hidden = !choices.length;
+  toolMatches.replaceChildren(...choices.map(({id,title}) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = title;
+    button.title = TOOL_REGISTRY[id].description;
+    button.addEventListener("click", () => {
+      elements.chatInput.value = "/" + title + ": ";
+      toolMatches.hidden = true;
+      elements.chatInput.focus();
+      showToast(TOOL_REGISTRY[id].description);
+    });
+    return button;
+  }));
+}
+
+async function runPlan(plan, files) {
+  let step = "";
   try {
-    const input = tool.acceptsFiles && sourceFiles.length
-      ? { text: prompt || "", sourceName: sourceFiles.length === 1 ? sourceFiles[0].name : sourceFiles.length + " attached files" }
-      : await getInputText(prompt, sourceFiles);
-    const result = await tool.run(input.text, { files: sourceFiles });
-    const output = Object.assign({ label: tool.label, sourceName: input.sourceName }, result);
-    appendMessage("assistant", result.message, output);
-    return result.message + (typeof result.output === "string" ? "\n" + result.output : "");
+    if (plan.error) throw Error(plan.error);
+    let text = plan.text, result;
+    const labels = plan.ids.map(id => TOOL_REGISTRY[id].label);
+    const sourceName = files.map(f=>f.name).join(", ") || "pasted-text";
+    for (const [i,id] of plan.ids.entries()) {
+      const tool = TOOL_REGISTRY[id];
+      step = tool.label;
+      if (i) {
+        const data = result.fileText ?? result.output;
+        if (result.fileBlob instanceof Blob) {
+          files = [new File([result.fileBlob], result.fileName || "result.bin", {type:result.fileBlob.type})];
+          text = "";
+        } else if (typeof data === "string") {
+          files = [];
+          text = data;
+        } else throw Error("The previous tool did not return reusable data.");
+      }
+      if (tool.requiresFile && !files.length) throw Error("Attach a file. " + tool.description);
+      if (!tool.acceptsFiles && files.length) {
+        if (files.length > 1 && !["word-count","character-count","reading-time"].includes(id))
+          throw Error("Use one text attachment at a time to keep its structure intact.");
+        text = (await getInputText("", files)).text;
+      }
+      if (tool.inputRequired !== false && !text.trim() && !files.length)
+        throw Error("Add your input after a colon or attach a file. " + tool.description);
+      result = await tool.run(text,{files});
+    }
+    const message = result.message || "Done.";
+    appendMessage("assistant", message, {...result,label:labels.join(" → "),sourceName});
+    const preview = typeof result.output === "string" && !/\.svg$/i.test(result.fileName || "") ? result.output : "";
+    return message + (preview ? "\n" + preview.slice(0, 1600) : "") +
+      (result.fileBlob || result.fileText ? "\nOpen Chat to save " + (result.fileName || "the result") + "." : preview.length > 1600 ? "\nSee Chat for the rest." : "");
   } catch (error) {
-    appendMessage("assistant", error.message);
-    return error.message;
+    const reply = (step ? step + " — " : "") + (error.message || "Could not complete the request.");
+    appendMessage("assistant",reply);
+    return reply;
   }
 }
 
@@ -4337,17 +4396,23 @@ async function submitChat(event) {
   const prompt = elements.chatInput.value.trim();
   const sourceFiles = attachedFiles;
   if (!prompt && !sourceFiles.length) return;
+  const plan = buddyAssistant.plan(prompt, sourceFiles);
   appendMessage("user", describeChatRequest(prompt, sourceFiles), null, sourceFiles);
+  if (plan?.error) {
+    appendMessage("assistant", plan.error);
+    elements.chatInput.focus();
+    return;
+  }
   elements.chatInput.value = "";
   attachedFiles = [];
   elements.fileInput.value = "";
   renderAttachments();
 
-  const toolId = chooseTool(prompt, sourceFiles) || (!prompt && sourceFiles.length ? inferFileTool(sourceFiles[0]) : null);
-  if (toolId) {
-    await runTool(toolId, getInlineToolText(prompt, toolId), sourceFiles);
+  toolMatches.hidden = true;
+  if (plan) {
+    await runPlan(plan, sourceFiles);
   } else if (/what can you do|help|tools/.test(prompt.toLocaleLowerCase())) {
-    appendMessage("assistant", "I can chat, tell jokes and riddles, share fun facts and short stories, play Sidekick Sprint, and run the tools built into PX Buddy. Browse the Tools tab by category, or open Companion Creator to make a new friend.");
+    appendMessage("assistant", "Type / to search all tools. Send a name followed by a colon and your input, or attach a file. Chain up to five steps, e.g. Remove duplicate lines then Sort lines: red\nblue\nred. I can also chat, tell jokes and open games.");
   } else if (/studio|creator|make a companion|create a companion|new companion/.test(prompt.toLocaleLowerCase())) {
     switchView("studioView");
     appendMessage("assistant", "Let’s make one! I opened Companion Creator. Describe their look, then generate a preview.");
@@ -4366,32 +4431,6 @@ function describeChatRequest(prompt, files) {
   return count ? message + " · " + count + " file" + (count === 1 ? "" : "s") + " attached" : message;
 }
 
-function getInlineToolText(prompt, toolId) {
-  if (getNamedTool(prompt) === toolId) {
-    const separator = prompt.search(/[:\n]/);
-    return separator < 0 ? "" : prompt.slice(separator + 1).trim();
-  }
-  if (toolId === "word-count") {
-    const colon = prompt.indexOf(":");
-    if (colon >= 0) return prompt.slice(colon + 1).trim();
-    const match = prompt.match(/^(?:please\s+)?(?:count|how many|what is the)\s+(?:the\s+)?words?(?:\s+in)?\s+([\s\S]*)$/i);
-    if (match) return match[1].trim();
-  }
-  if (toolId === "format-json" || toolId === "minify-json") {
-    const jsonStart = prompt.search(/[\[{]/);
-    if (jsonStart >= 0) return prompt.slice(jsonStart).trim();
-  }
-  if (toolId === "clean-text") {
-    const separator = prompt.search(/:\s*|\n/);
-    if (separator >= 0) return prompt.slice(separator + 1).trim();
-  }
-  if (!["word-count", "format-json", "minify-json"].includes(toolId)) {
-    const separator = prompt.search(/:\s*|\n/);
-    if (separator >= 0) return prompt.slice(separator + 1).trim();
-  }
-  return prompt;
-}
-
 async function processOverlayPrompt(request) {
   const requestId = typeof request?.requestId === "string" ? request.requestId : "";
   const prompt = typeof request?.prompt === "string" ? request.prompt.trim().slice(0, 600) : "";
@@ -4400,17 +4439,9 @@ async function processOverlayPrompt(request) {
 
   appendMessage("user", describeChatRequest(prompt, sourceFiles), null, sourceFiles);
   let response = "";
-  let toolId = chooseTool(prompt, sourceFiles);
-  if (!toolId && /^[\s]*[\[{]/.test(prompt)) toolId = "format-json";
-  if (!toolId && sourceFiles.length) toolId = inferFileTool(sourceFiles[0]);
-
-  if (toolId) {
-    if (sourceFiles.length > 1 && ["format-json", "minify-json"].includes(toolId)) {
-      response = "For JSON formatting, attach one JSON file at a time.";
-      appendMessage("assistant", response);
-    } else {
-      response = await runTool(toolId, getInlineToolText(prompt, toolId), sourceFiles);
-    }
+  const plan = buddyAssistant.plan(prompt, sourceFiles);
+  if (plan) {
+    response = await runPlan(plan, sourceFiles);
   } else if (/what can you do|help|tools/.test(prompt.toLocaleLowerCase())) {
     response = "I can chat, share jokes and riddles, tell short stories, play Sidekick Sprint, and run local tools. Open Tools to browse categories or attach a supported file and ask me to work on it.";
     appendMessage("assistant", response);
@@ -5566,6 +5597,7 @@ function renderChatSuggestions() {
 }
 
 function clearChat() {
+  toolMatches.hidden = true;
   if (chatImageDialog.open) chatImageDialog.close();
   elements.messages.replaceChildren();
   releaseImagePreviews(chatPreviewUrls);
@@ -5763,6 +5795,7 @@ window.companionHost?.onCompanionPromptRequest((request) => {
 // used by the desktop overlay. The extension only sends text requests here;
 // files and advanced tools remain available in the full PX Buddy page.
 window.addEventListener("message", (event) => {
+  if (runningInElectron || event.source !== window || event.origin !== location.origin) return;
   const message = event.data;
   if (!message || message.source !== "px-buddy-extension") return;
   if (message.type === "extension-present") {

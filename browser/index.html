@@ -7,7 +7,7 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" type="image/png" href="assets/px-buddy-icon.png" />
     <title>PX Buddy — Companion Creator</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=tools2" />
     <link rel="stylesheet" href="creature.css" />
     <link rel="stylesheet" href="arcade-effects.css" />
     <link rel="stylesheet" href="arcade-room.css" />
@@ -31,7 +31,8 @@
     <script src="node_modules/pdf-lib/dist/pdf-lib.min.js" defer></script>
     <script src="node_modules/jszip/dist/jszip.min.js" defer></script>
     <script src="native-tools-extra.js" defer></script>
-    <script src="native-tools-expanded.js" defer></script>
+    <script src="local-qr.js" defer></script>
+    <script src="native-tools-expanded.js?v=tools2" defer></script>
     <script src="native-tools-more.js" defer></script>
     <script src="native-tools-media.js" defer></script>
     <script src="native-tools-workflows.js" defer></script>
@@ -47,7 +48,9 @@
     <script src="image-studio-tools.js" defer></script>
     <script src="image-studio.js" defer></script>
     <script src="arcade-art.js" defer></script>
-    <script src="app.js" defer></script>
+    <script src="tool-assistant.js" defer></script>
+    <script src="app.js?v=tools2" defer></script>
+    <script src="extension-download.js" defer></script>
   </head>
   <body>
     <div class="app-frame">
@@ -62,6 +65,10 @@
             <div class="brand-caption">DIGITAL COMPANION STUDIO</div>
           </div>
         </div>
+        <button type="button" id="getExtension" hidden title="Download PX Buddy for Edge or Chrome" aria-label="Download PX Buddy browser extension">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 1v9m-4-4 4 4 4-4M2 10v4h12v-4"/></svg>
+          <span>Get extension</span>
+        </button>
         <div class="companion-size" title="Companion size">
           <label for="companionSize">Size</label>
           <output id="companionSizeValue" for="companionSize">100%</output>
@@ -124,6 +131,7 @@
             </div>
 
             <div class="chat-suggestions" id="chatSuggestions" role="group" aria-label="Suggested requests" hidden></div>
+            <div class="chat-suggestions" id="toolMatches" role="group" aria-label="Matching tools" hidden></div>
             <div class="attachment-list" id="attachmentList" hidden></div>
             <form class="composer" id="chatForm">
               <input id="fileInput" type="file" multiple accept="*/*" hidden />
@@ -131,7 +139,7 @@
               <textarea id="chatInput" rows="1" placeholder="Ask PX Buddy to do something…" aria-label="Message"></textarea>
               <button class="send-button" type="submit" aria-label="Send message">↑</button>
             </form>
-            <div class="composer-note">Drop a supported file here · processing stays on this device</div>
+            <div class="composer-note">Type / to find tools · Drop a file to process it locally</div>
           </div>
 
           <div class="tool-section chat-tools">
@@ -585,6 +593,12 @@
         <section class="screen settings-screen" id="settingsView" hidden>
           <div class="studio-intro retro-heading"><div class="eyebrow">MAKE PX BUDDY FEEL LIKE YOURS</div><h1>Settings</h1><p>Your display, sounds, downloads, and desktop bubble preferences.</p></div>
           <div class="settings-grid">
+            <section class="settings-card" id="extensionSettings" hidden>
+              <div class="settings-card-heading"><span>↧</span><div><h2>Across Tabs</h2><p>Keep your buddy on regular Edge and Chrome tabs. The extension needs access to those sites. Keep PX Buddy open to use tools.</p></div></div>
+              <button class="mini-tool-button" id="downloadExtension" type="button">Download extension ZIP</button>
+              <p role="status" id="extensionStatus"></p>
+              <small>Extract the ZIP. Open edge://extensions or chrome://extensions, enable Developer mode, choose Load unpacked and select the folder containing manifest.json. To update, replace the files in your existing folder and reload the extension.</small>
+            </section>
             <section class="settings-card offline-data-card" aria-labelledby="offlineDataTitle">
               <div class="settings-card-heading"><span>00</span><div><h2 id="offlineDataTitle">Offline & local data</h2><p>PX Buddy runs in this browser. Your companions, drafts, and preferences stay in this browser profile.</p></div></div>
               <div class="offline-state-row"><span class="offline-state-dot" id="offlineStateDot" aria-hidden="true"></span><strong id="offlineStateLabel">Checking connection…</strong><span id="offlineStorageEstimate">Checking saved space…</span></div>
