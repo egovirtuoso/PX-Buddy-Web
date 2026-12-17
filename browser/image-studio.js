@@ -402,6 +402,7 @@
       get("imageDeleteLayer").disabled = busy || layer.locked || state.layers.length < 2;
       get("imageClearLayer").disabled = !editable();
       get("imageApplyEffect").disabled = !editable();
+      get("imageCutout").disabled = !editable();
       get("imagePasteLayer").disabled = busy || !clipboard || !canAdd();
       get("imageAddLayer").disabled = busy || !canAdd();
       get("imageDuplicateLayer").disabled = busy || !canAdd();
@@ -768,6 +769,19 @@
       commit("Workspace backdrop changed");
     });
     for (const id of ["imageGrid", "imageGridSize"]) listen(id, "change", refreshPaper);
+    listen("imageCutout", "click", () => {
+      const layer = editable();
+      if (!layer) return;
+      void withBusy(async () => {
+        const result = await window.PXCutout.edit(layer.surface, {paper:state.paper.mode !== "transparent"});
+        if (!result) { announce("Canceled. Layer unchanged."); return; }
+        checkpoint(false);
+        drawing.clearSelection();
+        layer.surface = result.canvas;
+        if (result.transparent) state.paper.mode = "transparent";
+        commit("Cutout applied to " + layer.name + ". Export PNG without paper to keep transparency.");
+      });
+    });
     listen("imageApplyEffect", "click", () => {
       const layer = editable();
       if (!layer) return;

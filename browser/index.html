@@ -24,6 +24,8 @@
     <link rel="stylesheet" href="companion-bubble.css" />
     <link rel="stylesheet" href="audio-studio.css" />
     <link rel="stylesheet" href="image-studio.css" />
+    <link rel="stylesheet" href="cutout.css" />
+    <script src="cutout.js" defer></script>
     <script src="retro-theme.js" defer></script>
     <script src="companion-bubble.js" defer></script>
     <script src="companion-voice.js" defer></script>
@@ -32,7 +34,7 @@
     <script src="node_modules/jszip/dist/jszip.min.js" defer></script>
     <script src="native-tools-extra.js" defer></script>
     <script src="local-qr.js" defer></script>
-    <script src="native-tools-expanded.js?v=tools2" defer></script>
+    <script src="native-tools-expanded.js?v=cut1" defer></script>
     <script src="native-tools-more.js" defer></script>
     <script src="native-tools-media.js" defer></script>
     <script src="native-tools-workflows.js" defer></script>
@@ -46,10 +48,10 @@
     <script src="native-tools-everyday.js" defer></script>
     <script src="audio-studio.js" defer></script>
     <script src="image-studio-tools.js" defer></script>
-    <script src="image-studio.js" defer></script>
+    <script src="image-studio.js?v=cut1" defer></script>
     <script src="arcade-art.js" defer></script>
-    <script src="tool-assistant.js" defer></script>
-    <script src="app.js?v=tools2" defer></script>
+    <script src="tool-assistant.js?v=cut1" defer></script>
+    <script src="app.js?v=cut1" defer></script>
     <script src="extension-download.js" defer></script>
   </head>
   <body>
@@ -208,6 +210,7 @@
                 <div class="image-tool-strip" role="group" aria-label="Drawing tools">
                   <button class="studio-action-button" data-image-tool="move" type="button" aria-pressed="false" title="Move selection or layer (V)">✥ Move</button>
                   <button class="studio-action-button" data-image-tool="select" type="button" aria-pressed="false" title="Select pixels (M)">▧ Select</button>
+                  <button class="studio-action-button" id="imageCutout" type="button" title="Remove the background of the selected layer">✧ Remove background</button>
                   <button class="studio-action-button" data-image-tool="brush" type="button" aria-pressed="true" title="Brush (B)">✎ Brush</button>
                   <button class="studio-action-button" data-image-tool="eraser" type="button" aria-pressed="false" title="Eraser (E)">▱ Eraser</button>
                   <button class="studio-action-button" data-image-tool="fill" type="button" aria-pressed="false" title="Bucket fill (F)">▰ Fill</button>
@@ -695,7 +698,7 @@
               <div class="reference-row creator-import-row">
                 <input id="spriteImportInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
                 <button class="reference-button" id="importSpriteImage" type="button">＋ Pixelize an image as a companion</button>
-                <label class="remove-background-option"><input id="removeImageBackground" type="checkbox" /> Remove flat edge background</label>
+                <label class="remove-background-option"><input id="removeImageBackground" type="checkbox" /> Smart background removal on import</label>
               </div>
               <div class="image-detail-control">
                 <label for="importDetail">UPLOADED IMAGE DETAIL <output id="importDetailValue" for="importDetail">50%</output></label>

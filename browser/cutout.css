@@ -1,0 +1,68 @@
+.cut-editor {
+  --cut-ink: #202439; --cut-muted: #5a6076; --cut-bg: #f8f9ff;
+  --cut-panel: #fff; --cut-line: #d7dbea; --cut-accent: #5543be;
+  color: var(--cut-ink); background: var(--cut-bg); padding: 0;
+  border: 1px solid var(--cut-line); border-radius: 20px;
+  width: min(940px, 96vw); max-width: 96vw; height: min(810px, 95dvh);
+  max-height: 95dvh; margin: auto; overflow: auto;
+  box-shadow: 0 24px 84px #0c10284d;
+  font: 500 13px/1.4 var(--ui-font,system-ui); -webkit-app-region: no-drag;
+}
+body[data-theme="dark"] .cut-editor {
+  color-scheme: dark; --cut-ink:#f4f3ff; --cut-muted:#c1bfd6; --cut-bg:#191928;
+  --cut-panel:#26273b; --cut-line:#454560; --cut-accent:#7160dd;
+}
+.cut-editor::backdrop {background:#1113298c; backdrop-filter:blur(5px);}
+.cut-editor[open] {display:flex; flex-direction:column; gap:10px; padding:16px;}
+.cut-editor [hidden] {display:none!important}
+.cut-editor :is(header,footer,.cut-controls,.cut-group,.cut-bar,.cut-view,.cut-options) {
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex-shrink:0;
+}
+.cut-editor :is(header,.cut-bar,.cut-view) {justify-content:space-between;}
+.cut-editor h2 {font:700 22px/1.25 var(--ui-font,system-ui);margin:0;letter-spacing:-.035em;}
+.cut-editor small {font:600 10px/1.5 monospace;letter-spacing:.1em;color:var(--cut-muted);}
+.cut-editor :is(button,select) {
+  appearance:auto; background:var(--cut-panel); color:var(--cut-ink); border:1px solid var(--cut-line);
+  border-radius:9px; padding:6px 10px; font:600 12px/1.3 var(--ui-font,system-ui);
+  cursor:pointer; min-height:32px; width:auto; display:inline-flex; align-items:center; gap:5px;
+}
+.cut-editor button b,.cut-pins span {display:grid; place-items:center; width:16px;height:16px;
+  background:#027854; color:#fff;border-radius:50%;font:700 14px/1 monospace;}
+.cut-editor [data-mode=drop] b,.cut-pins .drop {background:#ce204e;}
+.cut-editor button:hover:not(:disabled) {border-color:var(--cut-accent);}
+.cut-editor button:disabled {opacity:.45;cursor:default;}
+.cut-editor button[aria-pressed=true],.cut-editor button.cut-primary {
+  color:white;background:var(--cut-accent);border-color:transparent;
+}
+.cut-editor .cut-close {font-size:20px;padding:0 10px;}
+.cut-editor .cut-tip {font-size:12px; color:var(--cut-muted);margin:0;}
+.cut-stage {flex:1 0 175px; min-width:0; border-radius:12px; background:#14172a;
+  display:flex; overflow:auto; overscroll-behavior:contain;position:relative;}
+.cut-frame {position:relative;flex:none;margin:auto;isolation:isolate;overflow:hidden;
+  background:repeating-conic-gradient(#d9dce7 0 25%,white 0 50%) 0 0/20px 20px;}
+.cut-frame[data-bg=black] {background:#151515;}
+.cut-frame[data-bg=white] {background:white;}
+.cut-frame canvas,.cut-frame svg,.cut-pins {position:absolute;width:100%;height:100%;inset:0;display:block;}
+.cut-frame canvas {touch-action:none;cursor:crosshair;image-rendering:pixelated;}
+.cut-frame :is(i,svg,.cut-pins) {pointer-events:none;}
+.cut-frame i,.cut-pins span {position:absolute;transform:translate(-50%,-50%);border:1.5px solid #fff;box-shadow:0 0 0 1px #0009,0 2px 4px #0005;border-radius:50%;}
+.cut-frame i { display:none; }
+.cut-editor label {display:inline-flex;align-items:center;gap:6px;color:var(--cut-muted);font-size:12px;}
+.cut-editor input {accent-color:var(--cut-accent); margin:0;}
+.cut-editor .cut-controls {gap:16px;}
+.cut-controls label {display:grid;grid-template-columns:1fr auto;flex:1;gap:3px;}
+.cut-controls output {color:var(--cut-ink);font-variant-numeric:tabular-nums;}
+.cut-controls input {grid-column:1/-1;min-width:0;width:100%;}
+.cut-editor .cut-options {gap:16px;}
+.cut-editor footer {border-top:1px solid var(--cut-line);padding-top:10px;}
+.cut-editor footer span {flex:1;color:var(--cut-muted);font-size:12px;}
+.cut-editor.cut-busy > :not(footer,header) {pointer-events:none;opacity:.7;}
+@media(max-width:680px) {
+  .cut-editor[open] {padding:10px;gap:7px;border-radius:14px;}
+  .cut-editor :is(button,select) {padding:5px 7px;font-size:11px;min-height:29px;}
+  .cut-editor h2 {font-size:19px;}
+  .cut-editor .cut-group,.cut-editor .cut-controls {gap:4px;}
+  .cut-editor label,.cut-editor footer span {font-size:11px;}
+  .cut-editor .cut-controls label {grid-template-columns:1fr;gap:0;}
+  .cut-editor .cut-controls input {margin-top:4px;}
+}

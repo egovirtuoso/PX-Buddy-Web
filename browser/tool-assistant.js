@@ -73,6 +73,7 @@ function createBuddyAssistant(tools, legacy, infer) {
   const polite = s => s.trim().replace(/^\/\s*/, "").replace(/^(?:(?:(?:can|would|could|will) you|please|kindly|run|use)\s+)+/i, "").replace(/\s+(?:for me|please)[?.!]*$/i,"").replace(/[?!]+$/,"").trim();
   const words = s => normalize(s).replace(/[^\p{L}\p{N}]+/gu," ").trim().split(/\s+/).filter(Boolean);
   const aliases = {
+    "image-remove-background":["remove solid background","background remover","smart cutout","remove bg","cut out subject","remove image background","make background transparent"],
     "word-count":["word count","count the words","how many words","count words in this"],
     "clean-text":["remove duplicates","remove duplicate lines","dedupe lines","deduplicate lines","dedupe","remove repeated lines"],
     "trim-whitespace":["remove extra spaces","trim spaces"], "sort-lines":["alphabetize","alphabetize lines","sort alphabetically","sort the list","sort list alphabetically","sort list","sort lines alphabetically"],
@@ -179,7 +180,7 @@ function createBuddyAssistant(tools, legacy, infer) {
     if (!files.length) return [];
     const kind = infer(files[0]);
     const ids = ({
-      "image-info": files.length > 1 ? ["image-batch-resize","image-batch-convert","image-batch-compress"] : ["image-resize","image-convert","image-compress","image-palette"],
+      "image-info": files.length > 1 ? ["image-batch-resize","image-batch-convert","image-batch-compress"] : ["image-remove-background","image-resize","image-convert","image-compress","image-palette"],
       "pdf-info": files.length > 1 ? ["pdf-merge","pxb-pdf-interleave"] : ["pdf-info","pdf-split","pdf-reverse","pdf-compress"],
       "csv-summary": files.length > 1 ? ["pxb-csv-row-compare","csv-join-key"] : ["csv-validate","csv-summary","csv-clean","csv-to-json"],
       "format-json": files.length > 1 ? ["pxb-json-merge"] : ["format-json","minify-json","json-to-csv"],

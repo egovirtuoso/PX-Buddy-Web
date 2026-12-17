@@ -3151,7 +3151,7 @@ async function runStudioTool() {
   try {
     let text = input;
     if (!text.trim() && studioToolFiles.length && studioToolFiles.every((file) => /\.(txt|md|json|csv|tsv|srt|vtt|html|css|js|xml|ya?ml|log)$/i.test(file.name))) text = (await getInputText("", studioToolFiles)).text;
-    const result = await tool.run(text, { files: studioToolFiles });
+    const result = await tool.run(text, { files: studioToolFiles, interactive:true });
     studioLastToolOutput = typeof result?.output === "string" ? result.output : typeof result?.fileText === "string" ? result.fileText : "";
     resultView.replaceChildren();
     const message = document.createElement("p"); message.className = "studio-tool-result-message"; message.textContent = result?.message || "Tool complete."; resultView.appendChild(message);
@@ -3514,9 +3514,9 @@ function selectNativeTool(toolId) {
   elements.toolRunnerTitle.textContent = tool.label;
   elements.toolRunnerDescription.textContent = tool.description;
   elements.toolRunnerInput.disabled = tool.inputRequired === false;
-  elements.toolRunnerInput.placeholder = tool.inputRequired === false ? "This tool generates its result without input." : "Paste text, data, or a value for this tool…";
+  elements.toolRunnerInput.placeholder = tool.placeholder || (tool.inputRequired === false ? "This tool generates its result without input." : "Paste text, data, or a value for this tool…");
   elements.runNativeTool.disabled = false;
-  elements.runNativeTool.textContent = tool.inputRequired === false ? "Generate" : "Run tool";
+  elements.runNativeTool.textContent = tool.buttonLabel || (tool.inputRequired === false ? "Generate" : "Run tool");
   elements.toolRunnerResult.hidden = true;
   renderNativeToolLibrary();
 }
@@ -3547,7 +3547,7 @@ async function runSelectedNativeTool() {
   elements.toolRunnerResult.hidden = false;
   elements.toolRunnerResult.textContent = "Working locally…";
   try {
-    const result = await tool.run(text, { files: attachedFiles });
+    const result = await tool.run(text, { files: attachedFiles, interactive:true });
     elements.toolRunnerResult.replaceChildren();
     const message = document.createElement("p");
     message.className = "native-tool-result-message";
@@ -4114,7 +4114,7 @@ function chooseTool(prompt, sourceFiles = attachedFiles) {
   if (/split pdf every/.test(text) && hasPdf) return "pdf-split-every";
   if (/images to pdf|image.*pdf/.test(text) && hasImage) return "image-to-pdf";
   if (/resize.*percent|scale.*percent/.test(text) && hasImage) return "image-resize-percent";
-  if (/remove.*background|transparent background/.test(text) && hasImage) return "image-remove-background";
+  if (/(?:remove|erase|delete|clear|cut out|strip).*\b(?:bg|background)\b|transparent background|make.*background.*transparent|cut ?out|isolate.*subject/.test(text) && hasImage) return "image-remove-background";
   if (/brightness|contrast.*saturation|adjust.*image/.test(text) && hasImage) return "image-adjust";
   if (/padding|border.*image/.test(text) && hasImage) return "image-border";
   if (/round.*corner/.test(text) && hasImage) return "image-round-corners";
@@ -4275,7 +4275,7 @@ function refreshToolMatches() {
   }));
 }
 
-async function runPlan(plan, files) {
+async function runPlan(plan, files, interactive = false) {
   let step = "";
   try {
     if (plan.error) throw Error(plan.error);
@@ -4303,7 +4303,8 @@ async function runPlan(plan, files) {
       }
       if (tool.inputRequired !== false && !text.trim() && !files.length)
         throw Error("Add your input after a colon or attach a file. " + tool.description);
-      result = await tool.run(text,{files});
+      result = await tool.run(text,{files,interactive:interactive && plan.ids.length === 1});
+      if (result.canceled) { appendMessage("assistant",result.message); return result.message; }
     }
     const message = result.message || "Done.";
     appendMessage("assistant", message, {...result,label:labels.join(" → "),sourceName});
@@ -4410,7 +4411,7 @@ async function submitChat(event) {
 
   toolMatches.hidden = true;
   if (plan) {
-    await runPlan(plan, sourceFiles);
+    await runPlan(plan, sourceFiles, true);
   } else if (/what can you do|help|tools/.test(prompt.toLocaleLowerCase())) {
     appendMessage("assistant", "Type / to search all tools. Send a name followed by a colon and your input, or attach a file. Chain up to five steps, e.g. Remove duplicate lines then Sort lines: red\nblue\nred. I can also chat, tell jokes and open games.");
   } else if (/studio|creator|make a companion|create a companion|new companion/.test(prompt.toLocaleLowerCase())) {
@@ -4663,42 +4664,6 @@ function pixelizeImportedImage(file, requestedDetail = 50) {
         const offset = index * 4;
         return image.data[offset + 3] < 40 ? null : [image.data[offset], image.data[offset + 1], image.data[offset + 2], image.data[offset + 3]];
       });
-      if (elements.removeImageBackground.checked) {
-        const edgeIndices = [];
-        for (let i = 0; i < resolution; i += 1) edgeIndices.push(i, (resolution - 1) * resolution + i, i * resolution, i * resolution + resolution - 1);
-        const buckets = new Map();
-        edgeIndices.forEach((index) => {
-          const pixel = raw[index]; if (!pixel) return;
-          const key = pixel.slice(0, 3).map((channel) => Math.round(channel / 32)).join(":");
-          const item = buckets.get(key) || { count: 0, rgb: [0, 0, 0] };
-          item.count += 1; item.rgb = item.rgb.map((value, channel) => value + pixel[channel]); buckets.set(key, item);
-        });
-        const edgeMode = Array.from(buckets.values()).sort((a, b) => b.count - a.count)[0];
-        const opaqueEdgeCount = edgeIndices.filter((index) => raw[index]).length;
-        if (edgeMode && edgeMode.count >= Math.max(5, opaqueEdgeCount * .38)) {
-          const background = edgeMode.rgb.map((value) => value / edgeMode.count);
-          const visited = new Uint8Array(resolution * resolution);
-          const flood = [];
-          edgeIndices.forEach((index) => {
-            const pixel = raw[index];
-            if (!pixel || visited[index]) return;
-            const distance = Math.hypot(pixel[0] - background[0], pixel[1] - background[1], pixel[2] - background[2]);
-            if (distance <= 72) { visited[index] = 1; flood.push(index); }
-          });
-          while (flood.length) {
-            const index = flood.pop();
-            raw[index] = null;
-            const x = index % resolution, y = Math.floor(index / resolution);
-            [x ? index - 1 : -1, x < resolution - 1 ? index + 1 : -1, y ? index - resolution : -1, y < resolution - 1 ? index + resolution : -1].forEach((next) => {
-              if (next < 0 || visited[next] || !raw[next]) return;
-              const pixel = raw[next];
-              if (Math.hypot(pixel[0] - background[0], pixel[1] - background[1], pixel[2] - background[2]) <= 72) {
-                visited[next] = 1; flood.push(next);
-              }
-            });
-          }
-        }
-      }
       const paletteBins = new Map();
       raw.forEach((pixel) => {
         if (!pixel) return;
@@ -4746,8 +4711,15 @@ async function importSpriteImage(file) {
   if (!file) return;
   if (!/^image\/(png|jpeg|webp|gif)$/i.test(file.type)) { showToast("Choose a PNG, JPG, WebP, or GIF image"); return; }
   try {
-    const detail = Number(elements.importDetail?.value) || 50;
-    const imported = await pixelizeImportedImage(file, detail);
+    const detail = Number(elements.importDetail?.value ?? 50);
+    let input = file;
+    if (elements.removeImageBackground.checked) {
+      const source = await loadImageCanvas(file);
+      const cutout = await window.PXCutout.edit(source);
+      if (!cutout) return;
+      input = cutout.canvas;
+    }
+    const imported = await pixelizeImportedImage(input, detail);
     const pixels = imported.pixels;
     elements.editorResolution.value = "32";
     const name = (file.name || "New Buddy").replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").slice(0, 24) || "New Buddy";
