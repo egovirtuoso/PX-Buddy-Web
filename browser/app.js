@@ -512,12 +512,19 @@ enablePxbFileWorkflow("pxb-csv-row-compare", [".csv"], "csv-compare");
 enablePxbFileWorkflow("pxb-json-merge", [".json"], "json-merge");
 enablePxbFileWorkflow("pxb-svg-report", [".svg"], "svg-report");
 
-const TOOL_CATEGORY_ORDER = ["Text", "Studio", "Developer", "Web", "Data", "Images", "PDF", "Design", "Files", "Utilities", "Business", "Social", "Security", "Media", "Career", "Education", "Planning", "Accessibility"];
 const TOOL_CATEGORY_ICONS = { all: "▦", favorites: "★", Text: "Aa", Studio: "✎", Developer: "</>", Web: "↗", Data: "▤", Images: "▧", PDF: "PDF", Design: "◈", Files: "▱", Utilities: "⌘", Security: "◉", Business: "▣", Social: "✳", Media: "♫", Career: "CV", Education: "✎", Planning: "▣", Accessibility: "◎" };
 Object.entries(TOOL_REGISTRY).forEach(([id, tool]) => {
   if (!tool.category) tool.category = ["format-json", "minify-json", "base64-encode", "base64-decode"].includes(id) ? "Developer" : id === "csv-summary" ? "Data" : id === "convert-units" ? "Utilities" : "Text";
   if (!tool.keywords) tool.keywords = (id + " " + tool.label + " " + tool.description).toLocaleLowerCase();
 });
+
+// Sort the display list once, leaving registry order and command matching intact.
+const toolNameOrder = new Intl.Collator("en", { sensitivity: "base", numeric: true });
+const alphabeticalTools = Object.entries(TOOL_REGISTRY)
+  .filter(([, tool]) => typeof tool.run === "function")
+  .sort(([, a], [, b]) => toolNameOrder.compare(a.label, b.label));
+const alphabeticalCategories = [...new Set(alphabeticalTools.map(([, tool]) => tool.category))]
+  .sort(toolNameOrder.compare);
 
 const namedTools = new Map();
 for (const [id, tool] of Object.entries(TOOL_REGISTRY)) {
@@ -3097,11 +3104,11 @@ function renderStudioToolPicker() {
   const category = document.getElementById("studioToolCategory");
   const count = document.getElementById("studioToolCount");
   if (!picker || !category) return;
-  const tools = Object.entries(TOOL_REGISTRY).filter(([, tool]) => typeof tool.run === "function").sort((a, b) => a[1].category.localeCompare(b[1].category) || a[1].label.localeCompare(b[1].label));
+  const tools = alphabeticalTools;
   if (count) count.textContent = tools.length + " local tools";
   const currentCategory = category.value;
   category.replaceChildren(new Option("All categories", ""));
-  Array.from(new Set(tools.map(([, tool]) => tool.category))).sort((a, b) => (TOOL_CATEGORY_ORDER.indexOf(a) < 0 ? 999 : TOOL_CATEGORY_ORDER.indexOf(a)) - (TOOL_CATEGORY_ORDER.indexOf(b) < 0 ? 999 : TOOL_CATEGORY_ORDER.indexOf(b))).forEach((name) => category.add(new Option(name, name)));
+  alphabeticalCategories.forEach(name => category.add(new Option(name, name)));
   if (Array.from(category.options).some((option) => option.value === currentCategory)) category.value = currentCategory;
   const query = document.getElementById("studioToolSearch").value.trim().toLocaleLowerCase();
   const filter = category.value;
@@ -3363,13 +3370,10 @@ function toggleToolFavorite(toolId) {
 }
 
 function nativeToolCatalog() {
-  const tools = Object.entries(TOOL_REGISTRY).filter(([, tool]) => typeof tool.run === "function");
+  const tools = alphabeticalTools;
   const counts = new Map();
   for (const [, tool] of tools) counts.set(tool.category, (counts.get(tool.category) || 0) + 1);
-  const categories = [
-    ...TOOL_CATEGORY_ORDER.filter((category) => counts.has(category)),
-    ...Array.from(counts.keys()).filter((category) => !TOOL_CATEGORY_ORDER.includes(category)).sort()
-  ];
+  const categories = alphabeticalCategories;
   return {
     tools,
     categories,
@@ -4258,6 +4262,7 @@ function refreshToolMatches() {
   const searching = value.startsWith("/") && !/[:\n]/.test(value);
   const choices = searching ? buddyAssistant.search(value.length === 1 ? "text" : value)
     : !value.trim() ? buddyAssistant.fileChoices(attachedFiles) : [];
+  choices.sort((a,b) => toolNameOrder.compare(a.title,b.title));
   if (searching || choices.length) elements.chatSuggestions.hidden = true;
   toolMatches.hidden = !choices.length;
   toolMatches.replaceChildren(...choices.map(({id,title}) => {
