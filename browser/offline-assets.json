@@ -2,7 +2,7 @@
   "./adventure-game.css",
   "./adventure-game.js",
   "./app.js",
-  "./app.js?v=az1",
+  "./app.js?v=beta2",
   "./arcade-art.js",
   "./arcade-audio.js",
   "./arcade-effects.css",
@@ -32,6 +32,7 @@
   "./cutout.css",
   "./cutout.js",
   "./extension-download.js",
+  "./extension-download.js?v=beta2",
   "./image-studio-tools.js",
   "./image-studio.css",
   "./image-studio.js",
@@ -65,7 +66,7 @@
   "./retro-theme.css",
   "./retro-theme.js",
   "./style.css",
-  "./style.css?v=tools2",
+  "./style.css?v=beta2",
   "./tool-assistant.js",
   "./tool-assistant.js?v=cut1"
 ]

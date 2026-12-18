@@ -7,7 +7,7 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" type="image/png" href="assets/px-buddy-icon.png" />
     <title>PX Buddy — Companion Creator</title>
-    <link rel="stylesheet" href="style.css?v=tools2" />
+    <link rel="stylesheet" href="style.css?v=beta2" />
     <link rel="stylesheet" href="creature.css" />
     <link rel="stylesheet" href="arcade-effects.css" />
     <link rel="stylesheet" href="arcade-room.css" />
@@ -51,8 +51,8 @@
     <script src="image-studio.js?v=cut1" defer></script>
     <script src="arcade-art.js" defer></script>
     <script src="tool-assistant.js?v=cut1" defer></script>
-    <script src="app.js?v=az1" defer></script>
-    <script src="extension-download.js" defer></script>
+    <script src="app.js?v=beta2" defer></script>
+    <script src="extension-download.js?v=beta2" defer></script>
   </head>
   <body>
     <div class="app-frame">
@@ -103,6 +103,11 @@
 
       <main>
         <section class="screen active" id="companionView">
+          <aside class="extension-tip" id="extensionTip" hidden>
+            <span>Want your buddy on other tabs? Get the optional Edge or Chrome extension.</span>
+            <button class="mini-tool-button" id="tipDownload" type="button">Get ZIP</button>
+            <button class="mini-tool-button" id="hideExtensionTip" type="button" aria-label="Dismiss extension reminder">×</button>
+          </aside>
           <div class="companion-heading retro-heading">
             <div class="avatar-wrap" id="activeAvatarWrap">
               <canvas class="companion-creature active-creature" id="activeAvatar" width="32" height="32" aria-hidden="true"></canvas>
@@ -694,7 +699,7 @@
               </details>
               <label class="field-label" for="studioPrompt">YOUR COMPANION PROMPT</label>
               <textarea id="studioPrompt" class="studio-prompt" rows="4" maxlength="1200" placeholder="front-view person wearing a red cape and holding a sword…"></textarea>
-              <div class="field-hint" id="studioPromptHint">Try a short phrase such as “front-view knight with sword” or “woman with red cape.” This fast model works best with familiar English sprite descriptions.</div>
+              <div class="field-hint" id="studioPromptHint">Try a short description with a color and a subject, like “a blue robot with gold eyes.”</div>
               <div class="reference-row creator-import-row">
                 <input id="spriteImportInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
                 <button class="reference-button" id="importSpriteImage" type="button">＋ Pixelize an image as a companion</button>

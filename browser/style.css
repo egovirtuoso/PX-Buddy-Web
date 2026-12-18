@@ -1732,6 +1732,13 @@ body[data-theme="dark"] main { scrollbar-color: rgba(220, 228, 239, .25) transpa
 }
 .companion-size input:focus-visible { outline: 1px solid var(--retro-highlight); outline-offset: 1px; }
 #getExtension[hidden], #extensionSettings[hidden] { display: none !important; }
+.extension-tip:not([hidden]) {
+  display:flex;align-items:center;gap:8px;padding:8px 12px;margin-bottom:10px;
+  border:1px solid var(--retro-border);border-radius:12px;background:var(--retro-tile);
+  color:var(--retro-text);font:500 12px/1.4 var(--ui-font);
+}
+.extension-tip span {flex:1}
+.extension-tip button {flex:none}
 #getExtension {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   flex: none; padding: 0 11px; height: 36px; border: 1px solid var(--retro-border);
@@ -1898,6 +1905,8 @@ body.browser-preview .screen {
 .browser-companion-layer[hidden],
 .browser-companion-bubble[hidden] { display: none; }
 .browser-companion-layer { display: none; }
+body.arcade-playing #browserCompanionLayer,
+body.arcade-playing #px-buddy-extension-host { display: none !important; }
 body.browser-preview .browser-companion-layer {
   position: fixed;
   z-index: 50;

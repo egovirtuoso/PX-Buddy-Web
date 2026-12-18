@@ -2868,7 +2868,9 @@ function persistStudioDocuments() {
   const revision = ++studioDocumentsRevision;
   if (window.PXBuddyLocalData?.set) {
     window.PXBuddyLocalData.set("studio.documents", savedDocuments).then(() => {
-      try { localStorage.removeItem(STUDIO_DOCUMENTS_KEY); } catch (_error) {}
+      if (revision === studioDocumentsRevision) {
+        try { localStorage.removeItem(STUDIO_DOCUMENTS_KEY); } catch (_error) {}
+      }
     }).catch(() => {
       try { localStorage.setItem(STUDIO_DOCUMENTS_KEY, JSON.stringify(savedDocuments)); }
       catch (_error) { if (revision === studioDocumentsRevision) studioSetStatus("Draft storage is full. Download a backup or remove older drafts."); }
@@ -2880,18 +2882,30 @@ function persistStudioDocuments() {
   return true;
 }
 
-if (window.PXBuddyLocalData?.get) {
-  window.PXBuddyLocalData.get("studio.documents").then(async (saved) => {
-    if (Array.isArray(saved) && !studioDocumentsRevision) {
-      studioDocuments = saved.filter((doc) => doc && typeof doc.id === "string" && typeof doc.title === "string" && typeof doc.html === "string")
-        .slice(0, STUDIO_MAX_DOCUMENTS).map((doc) => ({ ...doc, html: sanitizeStudioHtml(doc.html), updatedAt: Number(doc.updatedAt) || Date.now() }))
-        .filter((doc) => doc.html.length <= STUDIO_MAX_DOCUMENT_CHARS);
-      renderStudioDocumentLists();
-    } else if (!saved && studioDocuments.length) {
-      await window.PXBuddyLocalData.set("studio.documents", studioDocuments.slice(0, STUDIO_MAX_DOCUMENTS));
+// Don't persist a blank draft while IndexedDB is still opening.
+async function restoreStudioDocuments() {
+  const panels = ["studioDocumentMode", "studioPdfMode"].map(id => document.getElementById(id));
+  panels.forEach(panel => { panel.inert = true; });
+  try {
+    const saved = await window.PXBuddyLocalData?.get("studio.documents");
+    if (Array.isArray(saved)) {
+      const byId = new Map(studioDocuments.map(doc => [doc.id,doc]));
+      for (const doc of saved) {
+        if (!doc || typeof doc.id !== "string" || typeof doc.title !== "string" ||
+            typeof doc.html !== "string" || doc.html.length > STUDIO_MAX_DOCUMENT_CHARS) continue;
+        const updatedAt = Number(doc.updatedAt) || 0;
+        if ((byId.get(doc.id)?.updatedAt ?? -1) < updatedAt)
+          byId.set(doc.id, {...doc, updatedAt, html:sanitizeStudioHtml(doc.html)});
+      }
+      studioDocuments = [...byId.values()].sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,STUDIO_MAX_DOCUMENTS);
     }
-    try { localStorage.removeItem(STUDIO_DOCUMENTS_KEY); } catch (_error) {}
-  }).catch(() => { /* Existing localStorage drafts remain available as a fallback. */ });
+  } catch (error) {
+    console.warn("Could not read Studio drafts. Using local backups.", error);
+  } finally {
+    panels.forEach(panel => { panel.inert = false; });
+  }
+  if (studioDocuments.length) openStudioDocument(studioDocuments[0].id);
+  else { renderStudioDocumentLists(); updateStudioCounts(); }
 }
 
 function studioSetStatus(message) {
@@ -2904,6 +2918,8 @@ function studioCurrentDocument() {
 }
 
 function saveStudioDocument(showMessage = true) {
+  clearTimeout(studioAutosaveTimer);
+  studioAutosaveTimer = 0;
   const editor = document.getElementById("studioDocumentEditor");
   const titleInput = document.getElementById("studioDocumentTitle");
   if (!editor || !titleInput) return;
@@ -3242,7 +3258,10 @@ function initializeStudioWorkspaces() {
 function initializeDocumentStudio() {
   if (!document.getElementById("studioDocumentEditor")) return;
   const editor = document.getElementById("studioDocumentEditor");
-  document.getElementById("studioNewDocument").addEventListener("click", () => { saveStudioDocument(false); studioCreateDocument(); });
+  document.getElementById("studioNewDocument").addEventListener("click", () => {
+    if (studioAutosaveTimer) saveStudioDocument(false);
+    studioCreateDocument();
+  });
   document.getElementById("studioOpenDocument").addEventListener("click", () => document.getElementById("studioOpenInput").click());
   document.getElementById("studioOpenInput").addEventListener("change", async (event) => {
     try { await importStudioFile(event.target.files?.[0]); }
@@ -3285,8 +3304,13 @@ function initializeDocumentStudio() {
   document.getElementById("studioToolCategory").addEventListener("change", renderStudioToolPicker);
   document.getElementById("studioToolPicker").addEventListener("change", (event) => { event.target.dataset.selectedTool = event.target.value; updateStudioToolDescription(); });
   document.getElementById("studioRunTool").addEventListener("click", runStudioTool);
-  if (studioDocuments.length) openStudioDocument(studioDocuments[0].id);
-  else studioCreateDocument();
+  void restoreStudioDocuments();
+  window.addEventListener("pagehide", () => {
+    if (!studioAutosaveTimer) return;
+    saveStudioDocument(false);
+    // A closing tab may not finish the asynchronous write.
+    try { localStorage.setItem(STUDIO_DOCUMENTS_KEY, JSON.stringify(studioDocuments)); } catch {}
+  });
   renderStudioToolPicker();
   initializeStudioWorkspaces();
 }
@@ -4945,7 +4969,7 @@ function renderPreview(profile) {
   elements.companionFacing.value = draftProfile.view || "front";
   setAvatar(elements.previewAvatar, elements.previewAvatarWrap, draftProfile);
   selectPixelColor(draftProfile.color);
-  elements.previewStatus.textContent = "AI-GENERATED PIXELS";
+  elements.previewStatus.textContent = draftProfile.sourceImage ? "IMPORTED IMAGE" : "COMPANION PREVIEW";
   if (creatingFromStarter || draftProfile.id === activeProfile.id) elements.studioName.value = draftProfile.name;
   drawPixelCanvas();
   updateAppearanceButtons();
@@ -5222,11 +5246,8 @@ async function createPreview() {
     showToast("Keep the description under 1,200 characters");
     return;
   }
-  if (!runningInElectron) {
-    showToast("Open the PX Buddy desktop app to generate companion art");
-    return;
-  }
   imageGenerationInProgress = true;
+  elements.saveCompanion.disabled = true;
   const modelId = NATIVE_SPRITE_MODEL;
   const generationStartedAt = performance.now();
   let elapsedTimer = null;
@@ -5280,7 +5301,7 @@ async function createPreview() {
       view
     };
     renderPreview(profile);
-    elements.previewStatus.textContent = generated.resolution === 32
+    elements.previewStatus.textContent = !runningInElectron ? "BROWSER PIXELS · LOCAL PREVIEW" : generated.resolution === 32
       ? (requestedSize === 32 ? "AI PIXELS · 32 × 32" : "AI PIXELS · DETAIL EDIT")
       : "AI-GENERATED PIXELS";
     const skipped = Array.isArray(generated.ignoredWords) ? generated.ignoredWords : [];
@@ -5301,6 +5322,7 @@ async function createPreview() {
     elements.previewAvatar.hidden = false;
     elements.previewCard?.removeAttribute("aria-busy");
     elements.expandPreview.disabled = false;
+    elements.saveCompanion.disabled = !draftProfile;
     elements.createPreview.disabled = false;
     elements.createPreview.innerHTML = "<span>✧</span> Generate from description";
   }
@@ -5419,8 +5441,8 @@ function deleteSavedCompanion(event) {
 }
 
 function saveDraft() {
-  if (!draftProfile) return;
-  let placedOnDesktop = !runningInElectron;
+  if (!draftProfile || imageGenerationInProgress) return;
+  let placedOnDesktop = runningInElectron;
   profiles = profiles.filter((profile) => profile.id !== draftProfile.id);
   profiles.unshift(draftProfile);
   persistProfilesLocally(profiles);
