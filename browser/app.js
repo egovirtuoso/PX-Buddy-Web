@@ -3357,6 +3357,7 @@ function switchView(viewId) {
 }
 
 const SUPPORT_LINKS_STORAGE_KEY = "pxbuddy.supportLinks.v1";
+const DEFAULT_SUPPORT_URL = "https://ko-fi.com/egovirtuoso";
 function cleanSupportUrl(value) {
   const raw = String(value || "").trim();
   if (!raw) return "";
@@ -3369,8 +3370,8 @@ function cleanSupportUrl(value) {
 function loadSupportLinks() {
   try {
     const saved = JSON.parse(localStorage.getItem(SUPPORT_LINKS_STORAGE_KEY) || "{}");
-    return { tipPage: cleanSupportUrl(saved.tipPage) || "" };
-  } catch (_error) { return { tipPage: "" }; }
+    return { tipPage: cleanSupportUrl(saved.tipPage) || DEFAULT_SUPPORT_URL };
+  } catch (_error) { return { tipPage: DEFAULT_SUPPORT_URL }; }
 }
 let supportLinks = loadSupportLinks();
 function updateSupportPage() {
@@ -5658,7 +5659,7 @@ elements.refreshInterface.addEventListener("click", async () => {
   } catch (_error) { showToast("PX Buddy refreshed what is available"); }
   finally { elements.refreshInterface.classList.remove("is-refreshing"); }
 });
-elements.supportCreator.addEventListener("click", () => { updateSupportPage(); switchView("supportView"); });
+elements.supportCreator.addEventListener("click", () => openCreatorLink(supportLinks.tipPage || DEFAULT_SUPPORT_URL));
 elements.supportBack.addEventListener("click", () => switchView("companionView"));
 elements.saveSupportLinks.addEventListener("click", saveSupportLinks);
 elements.openSupportPage.addEventListener("click", () => openCreatorLink(supportLinks.tipPage));
