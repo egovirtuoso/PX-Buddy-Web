@@ -1837,6 +1837,7 @@ body[data-theme="dark"] .statusbar .support-creator-button { border-color: rgba(
 .game-scoreboard strong { color: var(--text); font: 700 16px/1 var(--ui-font); letter-spacing: 0; }
 .game-stage { position: relative; width: min(100%, 520px); aspect-ratio: 2 / 3; margin-inline: auto; overflow: hidden; border: 1px solid rgba(35,43,58,.12); border-radius: 15px; background: #b9e5f4; }
 .game-stage canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; touch-action: manipulation; }
+#pairCanvas { touch-action: none; cursor: pointer; }
 .game-overlay { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 6px; color: #222c3b; text-align: center; background: rgba(238,246,249,.28); pointer-events: none; }
 .game-overlay[hidden] { display: none; }
 .game-overlay strong { font: 750 22px/1.1 var(--ui-font); text-shadow: 0 1px rgba(255,255,255,.6); }

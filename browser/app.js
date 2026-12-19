@@ -1988,6 +1988,33 @@ elements.pongCanvas?.addEventListener("pointermove", event => startAuxArcadeFrom
 document.addEventListener("keyup", (event) => auxArcade.keys.delete(event.key));
 window.addEventListener("blur", () => auxArcade.keys.clear());
 
+// Touch controls for Buddy Maze. A swipe steers toward its dominant axis.
+// A short tap chooses the nearest cardinal direction from the board center.
+let mazePointerStart = null;
+elements.pairCanvas?.addEventListener("pointerdown", (event) => {
+  if (!isGamePlaying("pairs")) return;
+  event.preventDefault();
+  const rect = elements.pairCanvas.getBoundingClientRect();
+  mazePointerStart = { id:event.pointerId, x:event.clientX, y:event.clientY, rect };
+  elements.pairCanvas.setPointerCapture?.(event.pointerId);
+});
+elements.pairCanvas?.addEventListener("pointerup", (event) => {
+  const start = mazePointerStart;
+  if (!start || event.pointerId !== start.id) return;
+  mazePointerStart = null;
+  const dx = event.clientX - start.x, dy = event.clientY - start.y;
+  let direction;
+  if (Math.hypot(dx, dy) > 22) {
+    direction = Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)];
+  } else {
+    const x = (event.clientX - start.rect.left) / start.rect.width - .5;
+    const y = (event.clientY - start.rect.top) / start.rect.height - .5;
+    direction = Math.abs(x) > Math.abs(y) ? [Math.sign(x) || 1, 0] : [0, Math.sign(y) || 1];
+  }
+  if (direction) moveMazePlayer(...direction);
+});
+elements.pairCanvas?.addEventListener("pointercancel", () => { mazePointerStart = null; });
+
 function resizeArcadeCanvas(stage) {
   const canvas = stage.querySelector("canvas#gameCanvas, canvas#pairCanvas, canvas#catchCanvas, canvas#duelBackdrop, canvas#pongCanvas");
   if (!canvas) return;
