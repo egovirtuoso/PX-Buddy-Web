@@ -1,4 +1,4 @@
-const CACHE_NAME = "px-buddy-offline-v7";
+const CACHE_NAME = "px-buddy-offline-v8";
 const ASSET_LIST = "./offline-assets.json";
 
 self.addEventListener("install", (event) => {

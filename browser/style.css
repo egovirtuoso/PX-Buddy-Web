@@ -1790,6 +1790,9 @@ body[data-theme="dark"] main { scrollbar-color: rgba(220, 228, 239, .25) transpa
 .statusbar .theme-switch { margin: 0; }
 .statusbar .support-creator-button { min-height: 23px; margin: 0; padding: 4px 9px; border: 1px solid rgba(126,88,176,.24); border-radius: 999px; color: #7651a1; background: linear-gradient(110deg,rgba(236,218,255,.68),rgba(255,226,239,.72)); font: 550 9px/1.1 var(--ui-font); }
 .statusbar .support-creator-button:hover { color: #59317f; background: linear-gradient(110deg,#ead4ff,#ffd8e9); }
+.topbar-support-button { flex: 0 0 auto; min-height: 34px; padding: 5px 10px; border: 1px solid rgba(126,88,176,.28); border-radius: 12px; color: #68418e; background: linear-gradient(110deg,rgba(236,218,255,.8),rgba(255,226,239,.8)); font: 650 11px/1.1 var(--ui-font); cursor: pointer; white-space: nowrap; }
+.topbar-support-button:hover { color:#4f2b75; background:linear-gradient(110deg,#ead4ff,#ffd8e9); }
+body[data-theme="dark"] .topbar-support-button { color:#ebd9ff; border-color:rgba(213,182,255,.28); background:linear-gradient(110deg,rgba(94,60,130,.72),rgba(117,63,90,.64)); }
 .remove-background-option { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font: 450 9px/1.3 var(--ui-font); }
 .remove-background-option input { accent-color: #8064cf; }
 .model-palette-tools { display: grid; gap: 7px; margin-top: 10px; padding: 10px; border: 1px solid rgba(25,29,35,.09); border-radius: 12px; background: rgba(255,255,255,.28); }
